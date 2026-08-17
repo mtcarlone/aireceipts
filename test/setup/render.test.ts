@@ -56,7 +56,7 @@ function report(overrides: Partial<SetupReport> = {}): SetupReport {
         label: "Claude Code",
         scope: "user",
         network: "none",
-        start: "npx aireceipts-cli install-hook",
+        start: "aireceipts install-hook",
       },
     ],
     ...overrides,
@@ -71,7 +71,8 @@ describe("SPEC-0050 setup render", () => {
     expect(out).toContain("$0.18");
     expect(out).toContain("Priced floor (1 full + 0 partial)");
     expect(out).toContain("top-level only; children excluded");
-    expect(out).toContain("npx aireceipts-cli integrations");
+    expect(out).toContain("aireceipts integrations");
+    expect(out).not.toContain("npx aireceipts-cli");
   });
 
   it("keeps tokens-only sessions honest", () => {
