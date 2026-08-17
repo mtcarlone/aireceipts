@@ -100,9 +100,11 @@ until you rebuild and commit 52 generated HTML files. Deleting the site deletes 
 |---|---|
 | SPEC-0104 — CI supply chain | **shipped** |
 | SPEC-0102 — website | **shipped** (landed early: the site was blocking docs work) |
+| SPEC-0101 — benchmark client | **shipped** |
+| SPEC-0105 — external services | **shipped** |
 | SPEC-0103 — upstream links | *partial* — funding stripped; the rendering half is pending |
 | SPEC-0106 — docs truth-up | *partial* — R11 sweep and R12 routing landed; the rest is pending |
-| SPEC-0100, 0101, 0105 | not started |
+| SPEC-0100 — telemetry | **not started** — the last big one |
 
 ### Upstream references still in the tree
 
@@ -116,8 +118,6 @@ down from 24. Every one is accounted for:
 | PR-comment details hint | `src/pr/body.ts` | SPEC-0103 R5 |
 | Viewer + samosa URLs | `src/pr/publish.ts` | SPEC-0103 R2/R4 |
 | `package.json.repository` assertion | `scripts/preflight-release.mjs` | SPEC-0103 R7 |
-| Cite-check user-agent | `scripts/cite-check.ts` | SPEC-0105 R4 |
-| Scorecard fork guard | `.github/workflows/scorecard.yml` | SPEC-0105 R1 (deleted whole) |
 | Conduct-report contact | `.github/CODE_OF_CONDUCT.md` | SPEC-0106 R4 |
 | npm-publish release process | `docs/internal/releasing.md` | SPEC-0106 R4 |
 | CII/best-practices self-assessment | `docs/internal/cii-best-practices.md` | SPEC-0106 R4 |

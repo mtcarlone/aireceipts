@@ -15,7 +15,7 @@ handoff block the user can paste into a PR or chat. No servers, no accounts, no 
 ## Stack
 
 Node >=20, TypeScript strict, `tsup` (ESM build), `vitest` (tests), `fast-check`
-(property tests on pricing/parsing), Stryker (mutation testing on `src/pricing/**`).
+(property tests on pricing/parsing), Stryker (mutation testing on `src/pricing/**`; on demand, no CI job).
 
 ## Verification block (identical to CI — run this before you claim done)
 
@@ -38,7 +38,7 @@ directly, unmasked. This is the single most common way agents ship broken work u
 | Path | Owns | Gate |
 |---|---|---|
 | `src/parse/` | Vendor transcript adapters (Claude Code, Codex, …) | goldens |
-| `src/pricing/` | Pure price-lookup + cost calc functions | **mutation-tested**, fast-check |
+| `src/pricing/` | Pure price-lookup + cost calc functions | **mutation-tested** (on demand), fast-check |
 | `src/receipt/` | The receipt renderer (text/JSON output) | **golden-gated** (byte-equal) |
 | `src/cli/` | Argument parsing, command surface | vitest |
 | `data/prices/` | Cited price tables (per vendor JSON) | hook-enforced citations |

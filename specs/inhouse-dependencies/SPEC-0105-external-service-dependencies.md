@@ -1,7 +1,7 @@
 ---
 id: SPEC-0105
 title: Trim external services and dev infrastructure from CI
-status: draft
+status: shipped
 milestone: M-inhouse
 depends: []
 ---
@@ -87,6 +87,34 @@ deliberately **kept**, so they are not cut by pattern-matching later.
   build notes. The claim "this got cheaper" is verified, not asserted.
 - **R9** — No requirement in this spec changes a byte of receipt output. Goldens pass
   untouched; if one moves, the change escaped scope.
+
+## Build notes (landed 2026-08-17)
+
+- **R2 needed no change — the audit's suspicion was wrong.** `.github/workflows/hygiene.yml`
+  already pins `ACTIONLINT_VERSION`/`GITLEAKS_VERSION` and verifies each archive with
+  `grep " ${archive}$" checksums.txt | sha256sum -c -` before executing it. That is option
+  *(b)* already satisfied, not a gap. The residual weakness is TOFU — the checksums file
+  comes from the same host as the archive — which SHA-pinned actions would not fix either.
+  **No change made.** Recorded here so nobody "fixes" it twice.
+- **R3 quiet-condition (iv) needed nuance.** Advisories attributable to `@stryker-mutator/*`
+  are not zero: `brace-expansion` appears under `@stryker-mutator/core`. But it *also*
+  appears under `@typescript-eslint/typescript-estree` and at the root, so removing Stryker
+  would not clear the advisory. The condition's intent — "keeping this tool costs no noise"
+  — holds. Conditions (i)–(iii) are clean: no job, no schedule, `.stryker-tmp/` and
+  `reports/` already gitignored with nothing tracked. **Tool kept.**
+- **R6 verdict: `deps.yml` stays.** It is a weekly `npm audit --audit-level=high` plus a
+  non-failing `npm outdated`. No third-party service beyond the npm registry, no account,
+  no infrastructure. It is exactly the kind of cheap signal this fork wants, and it is the
+  thing that will surface the 5 open high-severity dev advisories.
+- **AGENTS.md was corrected in the same commit as R3.** It listed mutation testing as the
+  *gate* on `src/pricing/**`; deleting the workflow made that false. It now reads "on
+  demand, no CI job". Landing a change that silently invalidates a constitution claim is the
+  failure mode SPEC-0106 exists to prevent — better to fix it at the source.
+- **R8 not satisfiable locally, and not faked.** CI wall-clock before/after cannot be
+  measured from a working tree; it needs two real runs on the runner. What *is* measurable:
+  two scheduled workflows deleted (mutation, scorecard), one cron removed (price-scan), and
+  the cite-check network probe off the PR path. Record the real numbers after the next few
+  CI runs rather than asserting an improvement now.
 
 ## Scenarios
 

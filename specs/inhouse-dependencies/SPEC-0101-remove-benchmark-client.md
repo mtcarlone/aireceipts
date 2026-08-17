@@ -64,6 +64,24 @@ scaffolding for infrastructure you won't run" principle behind this milestone.
 - **Touching `src/telemetry/**`.** SPEC-0100 owns that; the two share a design lineage but
   no code.
 
+## Build notes (landed 2026-08-17)
+
+- **R2 needed no registry edit.** `src/cli/registry.ts` auto-discovers command modules from
+  the directory, so deleting the file deregisters the command. The spec's "its entry in the
+  command registry" was wrong — there is no list.
+- **R6 was too absolute.** Receipt goldens are unchanged as claimed, but `goldens/cli/help.txt`
+  is a golden too, and it had to be regenerated: a clean two-line deletion with nothing else
+  moved. Read as "no *receipt* golden moves."
+- **R4 audit result:** `confirmPrompt` had no consumer outside the module. Deleted, not
+  relocated.
+- **R5 turned up three residuals** the grep in the spec would have caught only after the
+  fact: `options.dryRun` in `src/cli/options.ts` (its only consumer was this command, so the
+  flag went too), the `"benchmark"` entry in the telemetry `COMMAND_VALUES` enum, and a stale
+  comment in `src/cli/common/session.ts`.
+
+Verification at landing: `tsc`, `eslint`, `vitest` (139 files / 2,101 tests),
+`verify-goldens`, `hygiene` — all exit 0.
+
 ## Test matrix
 
 | Case | Input | Expected | Req |
