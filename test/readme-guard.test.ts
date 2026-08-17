@@ -130,7 +130,17 @@ describe("SPEC-0029 · README guard", () => {
     const nextH2 = lines.findIndex((l, i) => i > startAt && l.startsWith("## "));
     const section = lines.slice(startAt, nextH2 === -1 ? undefined : nextH2).join("\n");
     // The three headline commands, each as a runnable invocation.
-    expect(section, "quick-start must name the session-receipt command").toContain("npx aireceipts-cli`");
+    // SPEC-0104/0106 — this fork installs from git; `npx aireceipts-cli` would
+    // fetch upstream's package, so the quick start must name the install and the
+    // installed binary instead.
+    expect(section, "quick-start must name the git install").toContain("npm install -g github:mtcarlone/aireceipts");
+    expect(section, "quick-start must name the session-receipt command").toContain("`aireceipts`");
+    // Prose only. The fenced sample receipt inside this section still carries
+    // `npx aireceipts-cli` in its footer, and it must: R2 above pins every fenced
+    // receipt byte-identical to a committed golden. That footer comes from
+    // INSTALL_FOOTER_TEXT and changes when SPEC-0103 R6 regenerates the goldens.
+    const prose = section.replace(/```(?:\w*)\n[\s\S]*?```/g, "");
+    expect(prose, "quick-start prose must not send readers to upstream's npm package").not.toContain("npx aireceipts-cli");
     expect(section, "quick-start must name statusline").toContain("statusline");
     expect(section, "quick-start must name pr --post").toContain("pr --post");
     // The empty-machine branch stays discoverable (SPEC-0051).
@@ -155,9 +165,13 @@ describe("SPEC-0029 · README guard", () => {
   });
 });
 
-describe("SPEC-0079 R2 · the samosa link is back and pinned", () => {
-  it("README links the samosa story page (text-only, License area)", async () => {
-    const { SAMOSA_URL } = await import("../src/pr/publish.js");
-    expect(readme).toContain(`[buy me a samosa](${SAMOSA_URL})`);
+// SPEC-0079 R2 pinned a "buy me a samosa" link in the README. Inverted for this fork:
+// the tip link solicited for UPSTREAM's maintainer, so it is gone along with
+// .github/FUNDING.yml and package.json's funding field (SPEC-0103 R4). The in-receipt
+// samosa link and --samosa flag are a separate removal — they move goldens.
+describe("SPEC-0103 R4 · the fork solicits nothing", () => {
+  it("README carries no tip or sponsorship link", () => {
+    expect(readme).not.toContain("buy me a samosa");
+    expect(readme).not.toMatch(/samosa\.html|ko-fi|buymeacoffee|github\.com\/sponsors/i);
   });
 });
