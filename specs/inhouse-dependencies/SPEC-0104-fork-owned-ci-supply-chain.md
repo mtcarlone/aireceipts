@@ -1,0 +1,135 @@
+---
+id: SPEC-0104
+title: Take the CI supply chain in-house — no upstream package, no upstream repo
+status: draft
+milestone: M-inhouse
+depends: []
+---
+
+# SPEC-0104: Take the CI supply chain in-house — no upstream package, no upstream repo
+
+## Purpose
+
+This is the highest-value item in the audit and should land first.
+
+`.github/workflows/pr-receipt-check.yml` runs on every pull request in this repo. Its
+`render` job:
+
+1. checks out **`repository: anandgupta42/receipts`, `ref: main`** (`:41-43`) — upstream's
+   code, at whatever state upstream's `main` is in right now, and
+2. runs **`npx -y aireceipts-cli@latest pr-render-ref …`** (`:54`) — whatever upstream
+   published to npm most recently, downloaded and executed unpinned.
+
+The workflow's own header calls the package "untrusted, mutable" and isolates it from the
+write token — good design *for upstream*, whose package it is. For a fork whose entire
+premise is "I control when features go out," it means upstream still ships code into this
+repo's CI on every PR, and neither of those two inputs is pinned by digest or version.
+
+The same `@latest` pattern is baked into the adopter recipes this CLI *prints for users*
+(`src/setup/integrations.ts:34,58,80`), so the fork also tells every adopter to install
+upstream's package instead of its own.
+
+This spec makes the fork's CI and its printed recipes run the fork's own code.
+
+## Requirements
+
+- **R1** — `.github/workflows/pr-receipt-check.yml`'s `render` job no longer checks out any
+  repository but this one. The `repository:`/`ref:` override at `:41-43` is deleted; the
+  job checks out the PR's own repo at the tested commit.
+- **R2** — The `render` job no longer runs `npx -y aireceipts-cli@latest`. It builds from
+  the checked-out source (`npm ci && npm run build`) and invokes the local
+  `dist/cli.js pr-render-ref`. No npm-registry package is executed anywhere in this repo's
+  CI.
+- **R3** — The trust boundary the original design bought with job separation is preserved by
+  a *different* means and stated explicitly. Building from in-repo source removes the
+  "mutable third-party package holds a token" risk, but the payload being rendered is still
+  untrusted (it comes from a PR head repo, possibly a fork). Therefore: the two-job
+  render/post split, the `contents: read` render job, the data-only artifact handoff, and
+  the marker verification in `post` all **stay**. Only the code being executed changes.
+- **R4** — The payload sanitizer (`src/pr/sanitize.ts`) and its tests are unchanged by this
+  spec. If any test in `test/pr/sanitize.test.ts` fails after the switch, the change is
+  wrong — the sanitizer is the actual security control here, not the package boundary.
+- **R5** — `src/setup/integrations.ts` recipes stop advertising upstream. Specifically:
+  - `:34` — the Claude Code `PreToolUse` hook command,
+  - `:58` — `uses: anandgupta42/receipts/.github/workflows/pr-receipt-check.yml@latest`,
+  - `:80` — the npm-native `npx -y aireceipts-cli@latest pr-check` caller,
+  - `:47` — the docs link.
+
+  **Recommended:** since this fork does not publish to npm, replace `npx aireceipts-cli`
+  invocations with a documented local install path (`node <repo>/dist/cli.js`, or a
+  `file:`/git-URL install), and replace the reusable-workflow `uses:` with the
+  self-contained npm-native form pointed at the fork. If the fork *does* intend to publish
+  under a new package name, that name is chosen here and used consistently.
+- **R6** — The same substitutions are applied to the committed adopter kit under
+  `docs/adopt/` (`claude-settings.json`, `codex-hooks.json`, `pr-check-caller.yml`,
+  `pr-receipt-check-caller.yml`, `org-rollout.md`) and to `.claude/settings.json` in this
+  repo if it carries the `@latest` hook command. These files are what people copy; a stale
+  one reintroduces the dependency by hand.
+- **R7** — `package.json`'s `name` and publishing posture are settled: either the fork keeps
+  `aireceipts-cli` but sets `"private": true` (currently `false`) so an accidental
+  `npm publish` cannot collide with or impersonate upstream's package, or it takes a new
+  scoped name. **Recommended: `"private": true`** unless there is a concrete plan to
+  publish. `prepublishOnly` and `release-publish.yml` are reviewed against that choice.
+- **R8** — A guard test asserts the absence: no file under `.github/`, `docs/adopt/`,
+  `.claude/`, or `src/setup/` contains `aireceipts-cli@latest` or
+  `anandgupta42/receipts`. This is the fence that keeps an upstream merge from restoring it.
+- **R9** — All third-party GitHub Actions remain SHA-pinned, as they already are
+  (`actions/checkout@34e1148…`, etc.). This spec does not relax pinning anywhere; it extends
+  the same discipline to the code the workflow runs.
+
+## Scenarios
+
+- **Given** a PR opened against this fork, **When** `pr-receipt-check` runs, **Then** no
+  step contacts the npm registry for `aireceipts-cli` and no step checks out
+  `anandgupta42/receipts` — verified in the job log.
+- **Given** upstream publishes a new `aireceipts-cli` release, **When** a PR runs in this
+  fork, **Then** nothing about the run changes.
+- **Given** a PR from a fork of this repo carrying a hostile receipt-ref payload, **When**
+  the render job runs, **Then** the payload is rejected or sanitized exactly as before, the
+  render job holds no write token, and the post job refuses a body without the marker.
+- **Given** a user runs `aireceipts integrations`, **When** the recipes print, **Then**
+  every command and `uses:` line references this fork, and copy-pasting one produces a
+  working setup with no upstream package involved.
+- **Given** an accidental `npm publish`, **When** R7's `"private": true` is in effect,
+  **Then** npm refuses.
+- **Given** someone re-adds `@latest` to a workflow, **When** the suite runs, **Then** the
+  R8 guard test fails and names the file.
+
+## Non-goals
+
+- **Publishing this fork to npm.** Deferred; R7 makes the fork safe by default and leaves
+  publishing as a later, deliberate decision.
+- **Rewriting the sanitizer or the trust model.** R3/R4 keep them exactly as designed. This
+  spec changes *whose code runs*, not *what is trusted*.
+- **Removing GitHub Actions.** The platform stays; only the foreign inputs go.
+- **Unpinning or re-pinning third-party actions.** Already SHA-pinned and correct (R9).
+- **Supporting adopters outside this org.** The recipes serve this fork's own use. Broad
+  adopter ergonomics are upstream's problem now.
+
+## Test matrix
+
+| Case | Input | Expected | Req |
+|---|---|---|---|
+| No foreign checkout | `pr-receipt-check.yml` render job | checks out this repo only | R1 |
+| No registry execution | grep workflows for `npx -y aireceipts-cli` | zero matches | R2 |
+| Builds from source | render job log | `npm ci && npm run build`, runs `dist/cli.js` | R2 |
+| Trust split preserved | workflow structure test | two jobs; render has `contents: read` only | R3 |
+| Marker check preserved | post job with unmarked body | refuses to post | R3 |
+| Sanitizer untouched | `npx vitest run test/pr/sanitize.test.ts` | green, no test edited | R4 |
+| Recipes fork-owned | `aireceipts integrations` output | no `anandgupta42`, no `@latest` | R5 |
+| Adopter kit updated | `grep -rn "@latest\|anandgupta42" docs/adopt/ .claude/` | zero matches | R6 |
+| Publish guard | `npm publish --dry-run` | refused (`private: true`) | R7 |
+| Regression fence | re-add `@latest` to a workflow | guard test fails, names file | R8 |
+| Actions pinned | grep `uses:` lines | every one carries a 40-char SHA | R9 |
+
+## Success criteria
+
+- [ ] A full PR run's job logs show zero network fetches of `aireceipts-cli` and zero
+      checkouts of `anandgupta42/receipts`.
+- [ ] The PR-receipt check still posts a correct receipt comment on a real PR in this repo
+      (end-to-end, not just unit-green).
+- [ ] Hostile-payload tests in `test/pr/sanitize.test.ts` pass unmodified.
+- [ ] `npm publish` cannot succeed by accident.
+- [ ] The R8 guard test is committed and demonstrably fails on reintroduction.
+- [ ] `npx tsc --noEmit`, `npx eslint . --max-warnings 0`, `npx vitest run`,
+      `node scripts/verify-goldens.mjs` all pass unmasked (`echo $?`).
