@@ -109,7 +109,7 @@ until you rebuild and commit 52 generated HTML files. Deleting the site deletes 
 ### Upstream references still in the tree
 
 The fence (`test/fork-supply-chain.test.ts`) hard-fails on any upstream package or repo
-reference in an executable surface, and ratchets the rest. **14 files** still name upstream,
+reference in an executable surface, and ratchets the rest. **13 files** still name upstream,
 down from 24. Every one is accounted for:
 
 | What | Where | Owner |
