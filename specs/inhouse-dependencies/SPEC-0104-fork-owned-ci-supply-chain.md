@@ -1,7 +1,7 @@
 ---
 id: SPEC-0104
 title: Take the CI supply chain in-house — no upstream package, no upstream repo
-status: draft
+status: shipped
 milestone: M-inhouse
 depends: []
 ---
@@ -105,6 +105,45 @@ This spec makes the fork's CI and its printed recipes run the fork's own code.
 - **Unpinning or re-pinning third-party actions.** Already SHA-pinned and correct (R9).
 - **Supporting adopters outside this org.** The recipes serve this fork's own use. Broad
   adopter ergonomics are upstream's problem now.
+
+## Build notes (landed 2026-08-17)
+
+Amendments discovered during the build, recorded because they change the spec's claims:
+
+- **R1 undercounted.** The `post` job — the one holding the `pull-requests: write` token —
+  also checked out `anandgupta42/receipts@main` (`:80-81`), not just `render` at `:41-43`.
+  Both were fixed.
+- **R1 refined to BASE sha, not the merge commit.** A plain checkout on a `pull_request`
+  event yields the PR's merge commit, which contains the PR's own code — that would let a
+  PR edit the renderer, the sanitizer, and `check-pr-receipt.mjs` (the script that decides
+  whether it passes). Both jobs pin `github.event.pull_request.base.sha`. Code provenance
+  and payload trust are now separate, explicitly documented properties.
+- **`workflow_call` removed.** The reusable-workflow entrypoint cannot survive a workflow
+  that checks out its own repo for source, so the reusable adopter path is gone and R5's
+  self-contained caller is the only one.
+- **R5/R6 were wider than the three cited call sites.** Also carrying `npx`-against-upstream
+  forms: `src/hook/settings.ts` (written into the *user's* settings.json by `install-hook`),
+  `src/setup/render.ts`, `src/cli/commands/pr-check.ts`, `.claude/hooks/auto-pr-receipt.sh`,
+  `.github/CODEOWNERS`, `.claude/skills/add-issue/SKILL.md` (filed issues into upstream's
+  tracker), and `scripts/rollout-dogfood.mts` (handed the upstream `uses:` caller to every
+  repo in a fleet, and gated on `npm view aireceipts-cli` — asking npm whether *upstream*
+  published; now checks the git install source it actually names).
+- **R8 scoped to two tiers.** A flat "no upstream references under `.github/`" fence cannot
+  go green until SPEC-0102/0103/0105/0106 land. `test/fork-supply-chain.test.ts` hard-fails
+  on every executable surface and carries a `DEFERRED` allowlist of doc/render references,
+  each tagged with its owning spec, plus a test that fails when an allowlist entry goes
+  stale so the list can only shrink.
+- **Deferred out, deliberately:** `INSTALL_FOOTER_TEXT` (`src/receipt/branding.ts`) and the
+  details hint (`src/pr/body.ts`) still say `npx aireceipts-cli`. Both render into receipt
+  output, so changing them moves goldens — SPEC-0103 R5 is where that regeneration is
+  authorized.
+- **Unrelated pre-existing failure fixed:** `npm pack --json` returns an array on npm ≤ 11
+  and an object keyed by package name on npm ≥ 12; the tarball smoke test assumed the array
+  and was already red locally.
+
+Verification at landing: `tsc --noEmit`, `eslint --max-warnings 0`, `vitest run`
+(147 files / 2,228 tests), `verify-goldens.mjs`, `hygiene.mjs`, `spec-lint.mjs` — all exit 0.
+Goldens unchanged, as required.
 
 ## Test matrix
 
