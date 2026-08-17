@@ -2,9 +2,9 @@
 
 For one repo, notice-only adoption starts with the workflow caller; automatic receipt
 posting needs the workflow plus a producer hook for each agent in use. See
-[pr-receipt-check-caller.yml](https://github.com/anandgupta42/receipts/blob/main/docs/adopt/pr-receipt-check-caller.yml),
-[claude-settings.json](https://github.com/anandgupta42/receipts/blob/main/docs/adopt/claude-settings.json),
-[codex-hooks.json](https://github.com/anandgupta42/receipts/blob/main/docs/adopt/codex-hooks.json), and
+[pr-check-caller.yml](https://github.com/mtcarlone/aireceipts/blob/main/docs/adopt/pr-check-caller.yml),
+[claude-settings.json](https://github.com/mtcarlone/aireceipts/blob/main/docs/adopt/claude-settings.json),
+[codex-hooks.json](https://github.com/mtcarlone/aireceipts/blob/main/docs/adopt/codex-hooks.json), and
 [docs/pr-receipts.md](../pr-receipts.md).
 
 For many repos (an org dogfood, a platform team), generate the adoption
