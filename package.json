@@ -16,7 +16,6 @@
     "developer-tools"
   ],
   "author": "Anand Gupta (https://github.com/anandgupta42)",
-  "funding": "https://anandgupta42.github.io/receipts/samosa.html",
   "license": "Apache-2.0",
   "type": "module",
   "_private_note": "SPEC-0104 R7 — this fork is not published to npm. `private` keeps an accidental `npm publish` from colliding with, or impersonating, the upstream `aireceipts-cli` package. Flip it only with a deliberate decision about the package name.",
