@@ -4,9 +4,22 @@
 // the shape this repo's own `.claude/settings.json` uses), so merge/remove
 // operate structurally on that tree and touch nothing else.
 
-/** The exact command string the installed hook runs. Also the identity key for idempotency + uninstall. */
-export const HOOK_COMMAND = "npx aireceipts-cli --mini";
-export const PRE_PUSH_HOOK_COMMAND = "npx -y aireceipts-cli@latest hook pre-push";
+/**
+ * The exact command string the installed hook runs. Also the identity key for idempotency
+ * + uninstall.
+ *
+ * SPEC-0104 R5 — these strings are written into the USER's own settings.json, so an `npx
+ * aireceipts-cli` form would install upstream's package on their machine every time the
+ * hook fires. This fork is unpublished; the hook invokes the installed binary instead
+ * (`npm install -g github:mtcarlone/aireceipts`, or `npm link` from a clone).
+ *
+ * Changing either string orphans hooks installed by an earlier version: uninstall matches
+ * on the command as an identity key, so a stale entry must be removed by hand or by
+ * re-running the old version's `uninstall-hook`. Called out in the migration note in
+ * docs/guide/03-install-hook.md.
+ */
+export const HOOK_COMMAND = "aireceipts --mini";
+export const PRE_PUSH_HOOK_COMMAND = "aireceipts hook pre-push";
 
 /**
  * Bounded invocation (R6): Claude Code enforces this per-hook `timeout`
@@ -19,12 +32,14 @@ export const HOOK_TIMEOUT_SECONDS = 10;
 
 /**
  * The pre-push hook needs more headroom than the SessionEnd `--mini` render: it
- * runs `npx -y aireceipts-cli@latest`, whose FIRST invocation on a cold npm
- * cache downloads the package (incl. the `@resvg/resvg-js` native dep) before it
- * can write+push the ref. 10s (SessionEnd's value) can expire mid-download, so
- * the first push in a fresh clone would silently miss its receipt. 60s is still
- * a bound (the push is never gated on the receipt; SPEC-0073 R2), just enough for
- * a cold first run. The internal sibling sets no timeout at all (600s default).
+ * writes AND pushes the ref, and the push is a network round-trip to the remote.
+ * 10s (SessionEnd's value) can expire mid-push on a slow link, so the receipt
+ * would be silently missed. 60s is still a bound (the push is never gated on the
+ * receipt; SPEC-0073 R2). The internal sibling sets no timeout at all (600s default).
+ *
+ * The old rationale here — headroom for `npx` to download the package on a cold
+ * npm cache — no longer applies now that the hook runs an installed binary
+ * (SPEC-0104 R5). The bound is kept anyway: the push itself can be slow.
  */
 export const PRE_PUSH_HOOK_TIMEOUT_SECONDS = 60;
 
