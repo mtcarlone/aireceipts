@@ -79,9 +79,32 @@ This spec lands **last**, in one pass, after the code has stopped moving.
   are re-read end to end and any check referencing a removed surface is removed with it.
   These scripts encode a lot of upstream's shipping assumptions and will quietly fail or
   quietly pass-through otherwise.
-- **R10** — The seven specs in `specs/inhouse-dependencies/` are moved to `status: shipped`
-  as each lands, and this README's decision log records the maintainer's answers to the four
-  open decisions.
+- **R10** — The specs in `specs/inhouse-dependencies/` are moved to `status: shipped` as each
+  lands, and the README's decision log records the maintainer's answers to the four open
+  decisions.
+- **R11** — **The `npx aireceipts-cli` instruction sweep.** Found during the SPEC-0104 build
+  and owned by no spec until now: roughly 20 documentation and template files tell a human or
+  an agent to run `npx aireceipts-cli`, which installs and executes **upstream's** package.
+  SPEC-0104 fixed every *executable* surface; these are the *instruction* surfaces, and they
+  produce the identical outcome the moment someone follows them. Inventory:
+  - `README.md` (6 occurrences), `CONTRIBUTING.md`, `docs/pr-receipts.md` (11),
+  - `docs/guide/*.md` (7 files), `docs/agents/*.md` (5 files),
+  - `.github/pull_request_template.md` — every contributor is told this on every PR,
+  - `.claude/skills/build-spec/SKILL.md` — an *agent* instruction, so it self-executes,
+  - `docs/internal/launch-kit.md`, `docs/internal/releasing.md`.
+
+  All become the fork's install form (SPEC-0104's `INSTALL_COMMAND` / `aireceipts`, or
+  `node dist/cli.js` for in-repo contributor steps). Historical records under
+  `docs/releases/**`, `docs/spikes/**`, `docs/internal/research/**`, and `CHANGELOG.md` are
+  exempt per R4 — they are dated records, and get the same banner.
+- **R12** — **Security and support reports are routed to this fork, not upstream.**
+  `SECURITY.md:5` sends vulnerability reports to upstream's GitHub Security Advisories form,
+  and `.github/ISSUE_TEMPLATE/config.yml:4,7` points the issue chooser at upstream's site and
+  advisory form. A vulnerability in *this fork's* code would be disclosed to a maintainer who
+  cannot patch it and to a project that no longer contains the code. Both are retargeted at
+  this fork; `.github/SUPPORT.md` and `.github/CODE_OF_CONDUCT.md` get the same treatment.
+  R12 has **no dependency on any other spec in this milestone** — it is a live misroute, not
+  a consequence of divestment, and may land ahead of the rest of this spec.
 
 ## Scenarios
 
@@ -128,6 +151,9 @@ This spec lands **last**, in one pass, after the code has stopped moving.
 | Skills reconciled | each `.claude/skills/*` | no reference to a deleted command/path | R8 |
 | Ship scripts current | `hygiene.mjs`, `preflight-release.mjs`, `ship-check.mjs` | no checks for removed surfaces | R9 |
 | Spec statuses | `specs/inhouse-dependencies/*.md` | shipped as landed; decisions logged | R10 |
+| Instruction sweep | `grep -rn "npx aireceipts-cli" README.md CONTRIBUTING.md docs/guide docs/agents docs/pr-receipts.md .github .claude/skills` | zero hits | R11 |
+| Historical exempt | same grep over `docs/releases`, `docs/spikes`, `CHANGELOG.md` | hits remain, banner added | R11 |
+| Security routing | `SECURITY.md`, `.github/ISSUE_TEMPLATE/config.yml` | advisory + chooser URLs name this fork | R12 |
 
 ## Success criteria
 

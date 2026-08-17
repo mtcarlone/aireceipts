@@ -50,16 +50,32 @@ number traceable — including to a link that still resolves).
   fork does not need a one-keystroke path to publish its cost data to X.
 - **R4** — The samosa surface is removed: `SAMOSA_URL` (`src/pr/publish.ts:22`), the
   `--samosa` flag (`src/cli/options.ts:84,128,259`), `src/receipt/samosa-glyph.ts`, the tip
-  block in `src/receipt/blocks.ts`, `src/pr/body.ts` / `src/pr/html.ts` tip rendering, and
-  the `funding` field in `package.json`. The glyph and its payload fields come out of
-  `src/pr/payloadTypes.ts` and `src/pr/sanitize.ts` with them.
-- **R5** — Because R4 touches the receipt renderer, goldens **will** move. Every affected
-  golden is regenerated in one commit, and the diff is reviewed line by line to confirm the
-  only change is the removal of the tip line — no spacing, ordering, or numeric drift. This
-  is the one spec in this milestone permitted to change rendered bytes.
-- **R6** — `src/receipt/branding.ts:2` `REPOSITORY_URL` points at this fork's remote (or the
-  branding line is dropped). A receipt that credits a repository must credit one whose
-  issues the reader can actually file.
+  block in `src/receipt/blocks.ts`, `src/pr/body.ts` / `src/pr/html.ts` tip rendering, the
+  `funding` field in `package.json`, **and `.github/FUNDING.yml`** — the repo-level sponsor
+  button, which renders a "Sponsor" link on this fork pointing at upstream's tip page. The
+  glyph and its payload fields come out of `src/pr/payloadTypes.ts` and `src/pr/sanitize.ts`
+  with them.
+- **R5** — Because R4 and R6 touch the receipt renderer, goldens **will** move. Measured
+  blast radius: **74 golden files** currently embed `npx aireceipts-cli` (the install
+  footer) or `anandgupta42` (the branding URL) — the `.txt` receipts, the `svg/` renders,
+  and `html/pr-artifact.html`. All are regenerated in one commit, and the diff is reviewed
+  to confirm the only changes are the tip line, the footer text, and the branding URL — no
+  spacing, ordering, or numeric drift. Review the *categories* of change across the 74, not
+  each file individually; a per-file read at that volume is theatre, and a diff filtered to
+  `^[-+].*\$` (dollar lines) plus a count of changed lines per file is the real check.
+  This is the one spec in this milestone permitted to change rendered bytes.
+- **R6** — `src/receipt/branding.ts` is made fork-accurate in both of its exported strings:
+  - `:2` `REPOSITORY_URL` points at this fork's remote (or the branding line is dropped) —
+    a receipt that credits a repository must credit one whose issues the reader can file;
+  - `:4` `INSTALL_FOOTER_TEXT` is currently `"npx aireceipts-cli"`, the install call-to-action
+    printed on every receipt. It resolves to **upstream's** npm package, so every receipt
+    this fork prints is an advertisement to install someone else's build. It becomes the
+    fork's install form (`aireceipts`, per SPEC-0104's `INSTALL_COMMAND`), or the footer is
+    dropped if a private fork has no one to onboard.
+
+  The same substitution applies to the `details: npx aireceipts-cli --session <id>` hint in
+  `src/pr/body.ts:397`. Both were deferred out of SPEC-0104 precisely because they land here,
+  where golden regeneration is authorized (R5).
 - **R7** — `package.json` metadata is fork-accurate: `repository`, `bugs`, `homepage` point
   at this fork; `funding` is absent; `author` reflects fork maintenance while preserving
   upstream attribution required by the Apache-2.0 `NOTICE` file. **`NOTICE` and `LICENSE`
