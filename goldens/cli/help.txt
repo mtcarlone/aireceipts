@@ -40,8 +40,6 @@ Usage:
                                          comment + artifact, off by default)
   aireceipts --check-budget             exit 1 if ~/.aireceipts/budget.json's cap is
                                          exceeded (advisory; see docs)
-  aireceipts benchmark [--dry-run]      opt-in floor-per-turn benchmark (Standard API; v1:
-                                         client contract only, sends disabled)
   aireceipts [selector] --template <name>  render a receipt style (classic|grocery|datavis)
   aireceipts [selector] --details       add a DETAILS section (token composition, session
                                          shape, per-model split; classic template only)

@@ -1,7 +1,7 @@
 ---
 id: SPEC-0101
 title: Remove the benchmark client and its consent flow
-status: draft
+status: shipped
 milestone: M-inhouse
 depends: []
 ---

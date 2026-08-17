@@ -96,7 +96,6 @@ describe("SPEC-0043 R2: command enum", () => {
     expect([...COMMAND_VALUES].sort()).toEqual(
       [
         "backfill",
-        "benchmark",
         "check-budget",
         "compare",
         "demo",

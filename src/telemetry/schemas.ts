@@ -18,7 +18,6 @@ export type OsValue = (typeof OS_VALUES)[number];
 
 export const COMMAND_VALUES = [
   "backfill",
-  "benchmark",
   "check-budget",
   "compare",
   "demo",

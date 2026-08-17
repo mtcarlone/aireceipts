@@ -822,7 +822,7 @@ describe("built CLI e2e", () => {
     expect(String(parsed.delta)).not.toMatch(/better|worse|winner|superior|inferior/i);
   });
 
-  it("composes subagents across compare, setup latest, handoff, and benchmark full-session commands", async () => {
+  it("composes subagents across compare, setup latest, and handoff full-session commands", async () => {
     const home = await makeHome();
     const cleanParent = await stageClaudeSessionWithSubagents(home, "clean-with-subagents.jsonl", "parent.jsonl");
     const loopParent = await stageClaudeSessionWithSubagents(home, "loop-bash-5x.jsonl", "loop-parent.jsonl");
@@ -863,11 +863,8 @@ describe("built CLI e2e", () => {
     expect(handoff.stdout).toContain("parent turns");
     expect(handoff.stdout.match(/2 subagents/gu)).toHaveLength(2);
 
-    const benchmark = readJson<{ properties: { costPerTurnBucket: string; pricingCoverage: string } }>(
-      await runCli(["benchmark", cleanParent, "--dry-run"], home),
-    );
-    expect(benchmark.properties.costPerTurnBucket).not.toBe("unpriced");
-    expect(benchmark.properties.pricingCoverage).toBe("full");
+    // The benchmark full-session assertion lived here until SPEC-0101 deleted the command.
+    // Subagent composition on the remaining surfaces is covered above.
   });
 
   it("SPEC-0042: --handoff --json emits the schema-valid resume packet; text form carries header + coverage", async () => {

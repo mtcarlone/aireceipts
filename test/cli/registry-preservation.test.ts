@@ -94,7 +94,6 @@ const SELECTION_TABLE: ReadonlyArray<readonly [string[], string]> = [
   [["--quota"], "quota"],
   [["week"], "week"],
   [["--check-budget"], "check-budget"],
-  [["benchmark"], "benchmark"],
   [["--mini"], "mini"],
   [["install-hook"], "install-hook"],
   [["uninstall-hook"], "uninstall-hook"],
@@ -109,11 +108,10 @@ describe("SPEC-0018 R8 · command inventory snapshot (resolveCommand)", () => {
     expect(await resolveCommand(argv)).toBe(expected);
   });
 
-  it("covers exactly the 20 current commands", () => {
+  it("covers exactly the 19 current commands", () => {
     const distinct = new Set(SELECTION_TABLE.map(([, cmd]) => cmd));
     expect([...distinct].sort()).toEqual(
       [
-        "benchmark",
         "check-budget",
         "compare",
         "demo",

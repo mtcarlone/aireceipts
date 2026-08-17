@@ -29,8 +29,6 @@ export interface CliOptions {
   readonly template?: string;
   /** SPEC-0013: distinct-session recurrence threshold for standing-rule suggestions. */
   readonly handoffThreshold?: number;
-  /** SPEC-0015: print the exact benchmark payload without prompting or sending. */
-  readonly dryRun: boolean;
   /** SPEC-0019: `aireceipts pr --post` posts the receipt comment. */
   readonly post: boolean;
   /** SPEC-0019 compatibility scalar: populated only when exactly one `--session` is present. */
@@ -100,7 +98,6 @@ export function parseOptions(argv: string[]): CliOptions {
   let demo = false;
   let details = false;
   let csvMode: "session" | "tool" | undefined;
-  let dryRun = false;
   let checkBudget = false;
   let byProject = false;
   let since: string | undefined;
@@ -156,8 +153,6 @@ export function parseOptions(argv: string[]): CliOptions {
       csvMode = "session";
     } else if (arg === "--csv=tool") {
       csvMode = "tool";
-    } else if (arg === "--dry-run") {
-      dryRun = true;
     } else if (arg === "--check-budget") {
       checkBudget = true;
     } else if (arg === "--by-project") {
@@ -275,7 +270,6 @@ export function parseOptions(argv: string[]): CliOptions {
     byProject,
     template,
     handoffThreshold,
-    dryRun,
     post,
     prSession: prSessions.length === 1 ? prSessions[0] : undefined,
     prSessions,
