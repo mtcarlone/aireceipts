@@ -39,9 +39,10 @@ const DEFERRED: Record<string, string> = {
   "scripts/preflight-release.mjs": "SPEC-0103 R7 — asserts package.json.repository",
   ".github/FUNDING.yml": "SPEC-0103 R4 — the samosa tip link and funding field",
   ".github/workflows/scorecard.yml": "SPEC-0105 R1 — the workflow is deleted outright",
+  // Still names the upstream maintainer as the contact for conduct reports.
   ".github/CODE_OF_CONDUCT.md": "SPEC-0106 R4 — doc truth-up",
-  ".github/SUPPORT.md": "SPEC-0106 R4 — doc truth-up",
-  ".github/ISSUE_TEMPLATE/config.yml": "SPEC-0106 R4 — doc truth-up",
+  // .github/SUPPORT.md and .github/ISSUE_TEMPLATE/config.yml were here until SPEC-0106 R12
+  // retargeted them; this test is what caught that they had gone stale.
 };
 
 function walk(dir: string): string[] {
@@ -67,6 +68,27 @@ function offenders(files: string[], pattern: RegExp): string[] {
   });
 }
 
+/**
+ * SPEC-0106 R11/R12 — the INSTRUCTION surfaces, ratcheted rather than allowlisted.
+ *
+ * Tier 1 covers code. These are files that tell a human or an agent to run
+ * `npx aireceipts-cli`, or that link a reader at upstream — no less effective at pulling
+ * upstream's package, just slower, because a person has to read the line first. There were
+ * 24 when SPEC-0104 landed, across docs, the PR template, and an agent skill.
+ *
+ * A 24-entry allowlist would rot. A ceiling cannot: it fails when the number grows, and
+ * every spec that cleans a batch lowers it. When it reaches 0, delete this block and fold
+ * the directories into GUARDED_DIRS.
+ */
+const INSTRUCTION_SCOPE_DIRS = ["docs", ".github", ".claude/skills"];
+const INSTRUCTION_SCOPE_FILES = ["README.md", "CONTRIBUTING.md"];
+
+/** Dated records, exempt per SPEC-0106 R4: they describe what was true when written. */
+const HISTORICAL = [/^docs\/releases\//, /^docs\/spikes\//, /^docs\/internal\/research\//, /^docs\/CHANGELOG\.md$/];
+
+/** Ceiling, not a target. Lower it when a spec cleans a batch; never raise it. */
+const MAX_INSTRUCTION_FILES = 24;
+
 describe("SPEC-0104 R8 — fork supply-chain fence", () => {
   const executable = GUARDED_DIRS.flatMap(walk);
 
@@ -81,6 +103,25 @@ describe("SPEC-0104 R8 — fork supply-chain fence", () => {
 
   it("never references upstream's repository from an executable surface", () => {
     expect(offenders(executable, UPSTREAM_REPO)).toEqual([]);
+  });
+
+  it("ratchets down the instruction surfaces that still name upstream", () => {
+    const scope = [...INSTRUCTION_SCOPE_FILES, ...INSTRUCTION_SCOPE_DIRS.flatMap(walk)].filter(
+      (rel) => !HISTORICAL.some((re) => re.test(rel)),
+    );
+    expect(scope.length).toBeGreaterThan(50);
+
+    const dirty = scope.filter((rel) => {
+      const content = readFileSync(path.join(ROOT, rel), "utf8");
+      return UPSTREAM_PACKAGE.test(content) || UPSTREAM_REPO.test(content);
+    });
+
+    expect(
+      dirty.length,
+      `Instruction surfaces naming upstream: ${dirty.length} (ceiling ${MAX_INSTRUCTION_FILES}).\n` +
+        `If this grew, a doc reintroduced an \`npx aireceipts-cli\` or an upstream link:\n  ${dirty.join("\n  ")}\n` +
+        `If it shrank, lower MAX_INSTRUCTION_FILES to ${dirty.length} — that is the point of the ratchet.`,
+    ).toBeLessThanOrEqual(MAX_INSTRUCTION_FILES);
   });
 
   it("keeps the deferred allowlist honest — every entry still names upstream", () => {
