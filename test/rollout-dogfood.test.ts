@@ -17,8 +17,8 @@ function runner(opts: { published: boolean; repos: string[]; withCaller: string[
   const calls: string[][] = [];
   const run = (cmd: string, args: string[]): CommandResult => {
     calls.push([cmd, ...args]);
-    if (cmd === "npm") {
-      return opts.published ? ok("0.1.0\n") : fail("404 Not Found");
+    if (cmd === "git") {
+      return opts.published ? ok("deadbeef\tHEAD\n") : fail("repository not found");
     }
     if (args[0] === "api" && args.some((a) => a.startsWith("orgs/"))) {
       return ok(opts.repos.join("\n"));
@@ -33,11 +33,11 @@ function runner(opts: { published: boolean; repos: string[]; withCaller: string[
 }
 
 describe("SPEC-0030 R4 rollout report", () => {
-  it("refuses before npm publish (kill criterion b), exit 2", () => {
+  it("refuses when the git install source is unreachable (kill criterion b), exit 2", () => {
     const { run } = runner({ published: false, repos: [], withCaller: [] });
     const r = buildReport(run, "example-org", 90, NOW);
     expect(r.code).toBe(2);
-    expect(r.text).toContain("not on npm");
+    expect(r.text).toContain("not reachable");
   });
 
   it("filters archived, forks, and stale repos", () => {
