@@ -5,6 +5,22 @@ port of [simonw/llm-prices](https://github.com/simonw/llm-prices)'s `price_histo
 model: every rate change is a new row, not an overwrite, so a session is always priced
 at the rate that was live on the day it ran (I3, `AGENTS.md`).
 
+## Where a number is allowed to come from
+
+**The vendor's own page, read by a human, quoted in `sources[].excerpt`.** Nothing else.
+
+`scripts/price-tripwire.mjs` (run it from the *Price scan* workflow, manual dispatch only)
+compares these tables against
+[BerriAI/litellm](https://github.com/BerriAI/litellm)'s community dataset. That dataset is
+a **drift signal, not a source of truth**: it tells you where to go look. Copying a number
+out of it into a row here would produce a citation this repo cannot stand behind, which is
+exactly what I2 (never fabricate a dollar) and I3 (every number traceable) forbid.
+
+So: tripwire reports drift → a human opens the vendor's pricing page → the new row cites
+*that* page, with an excerpt. `scripts/cite-check.ts` enforces the structure of every row
+offline; pass `--check-liveness` when you want to know whether the cited pages still
+resolve.
+
 ## Schema
 
 ```json

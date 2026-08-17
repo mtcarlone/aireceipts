@@ -35,10 +35,10 @@ const DEFERRED: Record<string, string> = {
   "src/pr/publish.ts": "SPEC-0103 R2 — VIEWER_URL/SAMOSA_URL die with the artifact flow",
   // Owned by other specs in this milestone.
   // scripts/build-docs-site.mjs was here until SPEC-0102 deleted it with the site.
-  "scripts/cite-check.ts": "SPEC-0105 R4 — the liveness fetch and its user-agent",
-  "scripts/preflight-release.mjs": "SPEC-0103 R7 — asserts package.json.repository",
+  // scripts/cite-check.ts was here until SPEC-0105 R4 fixed its user-agent.
+  // .github/workflows/scorecard.yml was here until SPEC-0105 R1 deleted it.
   // .github/FUNDING.yml was here until SPEC-0103 R4 stripped funding outright.
-  ".github/workflows/scorecard.yml": "SPEC-0105 R1 — the workflow is deleted outright",
+  "scripts/preflight-release.mjs": "SPEC-0103 R7 — asserts package.json.repository",
   // Still names the upstream maintainer as the contact for conduct reports.
   ".github/CODE_OF_CONDUCT.md": "SPEC-0106 R4 — doc truth-up",
   // .github/SUPPORT.md and .github/ISSUE_TEMPLATE/config.yml were here until SPEC-0106 R12
@@ -75,7 +75,8 @@ function offenders(files: string[], pattern: RegExp): string[] {
  * `npx aireceipts-cli`, or that link a reader at upstream — no less effective at pulling
  * upstream's package, just slower, because a person has to read the line first.
  *
- * 24 when SPEC-0104 landed; 14 after the SPEC-0106 R11 sweep. What remains is rendered
+ * 24 when SPEC-0104 landed; 14 after the SPEC-0106 R11 sweep; 13 once SPEC-0105 deleted
+ * the scorecard workflow. What remains is rendered
  * receipt samples pinned byte-identical to goldens (they change in SPEC-0103), references
  * that name upstream *as* upstream and should survive, and files other specs delete whole.
  *
@@ -90,7 +91,7 @@ const INSTRUCTION_SCOPE_FILES = ["README.md", "CONTRIBUTING.md"];
 const HISTORICAL = [/^docs\/releases\//, /^docs\/spikes\//, /^docs\/internal\/research\//, /^docs\/CHANGELOG\.md$/];
 
 /** Ceiling, not a target. Lower it when a spec cleans a batch; never raise it. */
-const MAX_INSTRUCTION_FILES = 14;
+const MAX_INSTRUCTION_FILES = 13;
 
 describe("SPEC-0104 R8 — fork supply-chain fence", () => {
   const executable = GUARDED_DIRS.flatMap(walk);

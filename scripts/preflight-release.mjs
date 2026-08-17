@@ -188,7 +188,7 @@ async function main() {
     record(results, "tsc --noEmit", () => sh("npx", ["tsc", "--noEmit"])),
     record(results, "eslint --max-warnings 0", () => sh("npx", ["eslint", ".", "--max-warnings", "0"])),
     record(results, "cite-check (all price tables, liveness enforced)", () =>
-      sh("node", ["--experimental-strip-types", "scripts/cite-check.ts", ...priceTablePaths()], { env: { ...process.env, CI: "1" } }),
+      sh("node", ["--experimental-strip-types", "scripts/cite-check.ts", "--check-liveness", ...priceTablePaths()]),
     ),
     record(results, "spec-lint", () => sh("node", ["scripts/spec-lint.mjs"])),
     record(results, "hygiene", () => sh("node", ["scripts/hygiene.mjs"])),
