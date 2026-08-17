@@ -45,20 +45,20 @@ reads them.
 ## Quick start
 
 ```sh
-npx aireceipts-cli            # receipt for your newest session
-npx aireceipts-cli --list     # Codex sessions are listed alongside other agents
+aireceipts            # receipt for your newest session
+aireceipts --list     # Codex sessions are listed alongside other agents
 ```
 
 ## Integration
 
-- **Exact snippets:** `npx aireceipts-cli integrations codex` (e.g. an
+- **Exact snippets:** `aireceipts integrations codex` (e.g. an
   AGENTS.md instruction telling Codex to run the CLI at task end).
 - No hook/statusline surface exists in Codex today; the CLI and the PR command
   are the integration points.
 
 ## Receipts on your PRs
 
-`npx aireceipts-cli pr --post` — Codex helper sessions are attributed by
+`aireceipts pr --post` — Codex helper sessions are attributed by
 worktree + time window, committing sessions by branch SHA —
 [how](../pr-receipts.md).
 

@@ -11,7 +11,7 @@ opt-in setting for maintainers who want same-repo PRs to require a receipt.
 From your checkout (or worktree) with the PR branch checked out:
 
 ```sh
-npx aireceipts-cli pr --post
+aireceipts pr --post
 ```
 
 That is the finalizer for humans, Codex, Claude Code, OpenCode, Cursor, and any other
@@ -29,7 +29,7 @@ more than one matching session (or you want a specific one), pass `--session <id
 from `aireceipts --list`):
 
 ```sh
-npx aireceipts-cli pr --post --session <id>
+aireceipts pr --post --session <id>
 ```
 
 One `--session` keeps the exact-session override. To attach work that fell
@@ -37,7 +37,7 @@ outside the conservative auto window while retaining auto-found authors and
 helpers, repeat the flag for every explicit attachment:
 
 ```sh
-npx aireceipts-cli pr --post --session <lead-id> --session <retry-id>
+aireceipts pr --post --session <lead-id> --session <retry-id>
 ```
 
 Two or more occurrences form `auto-selected ∪ explicitly listed`, deduplicated
@@ -67,7 +67,7 @@ copy the body straight into a comment.
 For a dry run without posting:
 
 ```sh
-npx aireceipts-cli pr
+aireceipts pr
 ```
 
 ### Assistant instruction
@@ -75,7 +75,7 @@ npx aireceipts-cli pr
 Use the same instruction for every coding assistant:
 
 ```text
-Before you finish a PR-producing task, run `npx aireceipts-cli pr --post` from the repo worktree and include any failure message in the handoff.
+Before you finish a PR-producing task, run `aireceipts pr --post` from the repo worktree and include any failure message in the handoff.
 ```
 
 ### Optional convenience: git alias
@@ -84,7 +84,7 @@ This is only a local shortcut. It is not required for adoption and does not repl
 one command above.
 
 ```sh
-git config alias.receipt '!npx aireceipts-cli pr --post'
+git config alias.receipt '!aireceipts pr --post'
 git receipt                  # after pushing your branch
 ```
 
@@ -132,7 +132,7 @@ export AIRECEIPTS_PREPUSH_ACTIVE
 if command -v aireceipts >/dev/null 2>&1; then
   aireceipts pr --store ref --push-ref >/dev/null 2>&1 || true
 elif command -v npx >/dev/null 2>&1; then
-  npx -y aireceipts-cli@latest pr --store ref --push-ref >/dev/null 2>&1 || true
+  aireceipts pr --store ref --push-ref >/dev/null 2>&1 || true
 fi
 exit 0
 ```
@@ -154,7 +154,7 @@ transcripts, one clone at a time (git does not sync hooks; in a linked worktree,
 worktrees share, and note that a `core.hooksPath` setting overrides `.git/hooks`
 entirely). Teammates either paste the same file into their clones or rely on the
 committed agent hooks below, which travel with the repo. A global install
-(`npm i -g aireceipts-cli`) keeps the hook fast; without one it falls back to
+(`npm install -g github:mtcarlone/aireceipts`) keeps the hook fast; without one it falls back to
 `npx`. If the repo already manages hooks (husky, a central `core.hooksPath`
 dispatcher), don't replace them: save this as its own executable file (for
 example `.git/hooks/aireceipts-pre-push`) and have the existing hook **execute**
@@ -164,7 +164,7 @@ dispatcher. It tolerates being run with stdin closed.
 ### Optional: publish a durable receipt page
 
 ```sh
-npx aireceipts-cli pr --post --artifact
+aireceipts pr --post --artifact
 ```
 
 `--artifact` (requires `--post`) additionally writes a self-contained
@@ -213,7 +213,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - run: npx -y aireceipts-cli@latest pr-check
+      - run: aireceipts pr-check
         continue-on-error: ${{ vars.AIRECEIPTS_REQUIRE_PR_RECEIPT != 'true' || github.event.pull_request.head.repo.full_name != github.repository }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -256,7 +256,7 @@ a receipt is never worth blocking a push.
         "hooks": [
           {
             "type": "command",
-            "command": "npx -y aireceipts-cli@latest hook pre-push || true",
+            "command": "aireceipts hook pre-push || true",
             "timeout": 60
           }
         ]
@@ -279,7 +279,7 @@ Commit `.codex/hooks.json` ([template](https://github.com/anandgupta42/receipts/
         "hooks": [
           {
             "type": "command",
-            "command": "npx -y aireceipts-cli@latest hook pre-push || true",
+            "command": "aireceipts hook pre-push || true",
             "timeout": 60
           }
         ]
@@ -300,20 +300,20 @@ and keep the same working directory; output redirections are ignored and the hoo
 
 Add this second producer path to `AGENTS.md`:
 
-> Before you finish a PR-producing task, run `npx aireceipts-cli pr --post` from the repo worktree and include any failure message in the handoff.
+> Before you finish a PR-producing task, run `aireceipts pr --post` from the repo worktree and include any failure message in the handoff.
 
 ### Step 4 — Tell contributors
 
 Add one line to `CONTRIBUTING.md`:
 
-> After opening or updating a PR, run `npx aireceipts-cli pr --post` to attach your build receipt.
+> After opening or updating a PR, run `aireceipts pr --post` to attach your build receipt.
 
 The workflow is the reader/poster; the local agent hook is the producer. The workflow
 alone is a no-op until a branch carries `refs/aireceipts/<slug>`, produced by one of the
 hooks above or manually with:
 
 ```sh
-npx aireceipts-cli pr --store ref --push-ref
+aireceipts pr --store ref --push-ref
 ```
 
 The ref's internal producer/CI payload remains
@@ -366,7 +366,7 @@ or `.codex/hooks.json` hook entry.
   supported agent-run `git push`. For this repo's own contributors, the older
   `.githooks/pre-push` path still
   exists behind `npm run setup:hooks`. Either way a contributor can still just run
-  `npx aireceipts-cli pr --post`. Each layer is opt-in and notice-only until turned on.
+  `aireceipts pr --post`. Each layer is opt-in and notice-only until turned on.
 
 The two workflow variants above (self-contained npm-native, or the reusable workflow)
 are the reader/poster half of this; the enforcement and seamless tiers apply to either.

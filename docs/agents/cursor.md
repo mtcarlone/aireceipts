@@ -30,13 +30,13 @@ Cursor stores chat history in a SQLite database (`state.vscdb`), read-only:
 ## Quick start
 
 ```sh
-npx aireceipts-cli --list     # Cursor sessions appear alongside other agents
-npx aireceipts-cli            # newest session across agents
+aireceipts --list     # Cursor sessions appear alongside other agents
+aireceipts            # newest session across agents
 ```
 
 ## Integration
 
-- **Exact snippets:** `npx aireceipts-cli integrations cursor`.
+- **Exact snippets:** `aireceipts integrations cursor`.
 - No hook/statusline surface exists for Cursor; the CLI is the integration
   point.
 

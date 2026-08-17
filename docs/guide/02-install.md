@@ -3,46 +3,53 @@
 aireceipts is a Node CLI. It needs **Node.js 20 or newer** and nothing else — no
 account, no API key, no daemon.
 
-## The short version: don't install
+## Install
+
+This fork is **not published to npm** — it installs from git. `aireceipts-cli` on npm is
+[upstream's package](https://github.com/anandgupta42/receipts), a different build on a
+different release cadence ([about this fork](../fork.md)).
 
 ```sh
-npx aireceipts-cli
-npx aireceipts-cli setup
+npm install -g github:mtcarlone/aireceipts
+aireceipts            # newest receipt
+aireceipts setup      # what sessions were found, and which integrations are available
 ```
 
-`npx` fetches and runs the latest published version each time. The first command
-prints the newest receipt; `setup` prints what sessions were found and which
-local integrations are available. Its latest-session section reports the known
-priced floor, pricing coverage, exact known-unpriced tokens, and whether
-subagent discovery was complete; it does not collapse a mixed session into a
-single exact-looking total. For occasional use, that's the whole story —
-skip the rest of this page.
+`setup`'s latest-session section reports the known priced floor, pricing coverage, exact
+known-unpriced tokens, and whether subagent discovery was complete; it does not collapse a
+mixed session into a single exact-looking total.
 
-## Install it globally
-
-If you run it often, put `aireceipts` on your `PATH`:
+Pin a tag or a commit for a frozen ref:
 
 ```sh
-npm install -g aireceipts-cli
-aireceipts            # now available directly
-aireceipts setup      # same setup report, without npx
+npm install -g github:mtcarlone/aireceipts#v0.11.0
 ```
 
-> **Prefer not to install?** `npx aireceipts-cli` runs the latest release without
-> a global install — the command inside is the same `aireceipts`.
+There is no `npx` one-liner for this fork. `npx aireceipts-cli` would fetch upstream's
+package from npm, not this build.
+
+## From a clone
+
+No global install needed — useful when global installs are barred, or when you are working
+on aireceipts itself:
+
+```sh
+git clone https://github.com/mtcarlone/aireceipts && cd aireceipts
+npm ci && npm run build
+node dist/cli.js          # the same CLI
+```
 
 ## Upgrade
 
-- **`npx aireceipts-cli`** always runs the latest release — nothing to upgrade.
-- **Global install:** `npm update -g aireceipts-cli`.
-- **Source checkout:** `git pull && npm install && npm run build`.
+- **Global install:** re-run the install command — npm replaces the existing global link.
+- **Clone:** `git pull && npm ci && npm run build`.
 
 ## Uninstall
 
 Remove the global binary:
 
 ```sh
-npm uninstall -g aireceipts-cli
+npm uninstall -g aireceipts-cli   # the package name is unchanged, even installed from git
 ```
 
 If you added the automatic Claude Code hook, remove it too — it's a separate,

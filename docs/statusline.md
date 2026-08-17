@@ -35,7 +35,7 @@ Pass a pane's working directory to `--cwd` and aireceipts shows that pane its
 own session — any terminal surface that can run a command and display one line
 of stdout works, which is how Codex and opencode sessions get a statusline.
 These recipes call `aireceipts` directly: install it first
-(`npm i -g aireceipts-cli`) — paying `npx` startup on every refresh is too slow
+(`npm install -g github:mtcarlone/aireceipts`) — paying `npx` startup on every refresh is too slow
 for a polled bar.
 
 For tmux, add this to `~/.tmux.conf`:

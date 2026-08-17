@@ -42,20 +42,20 @@ opencode's local data directory, read-only:
 ## Quick start
 
 ```sh
-npx aireceipts-cli            # receipt for your newest session
-npx aireceipts-cli --list     # opencode sessions appear alongside other agents
+aireceipts            # receipt for your newest session
+aireceipts --list     # opencode sessions appear alongside other agents
 ```
 
 ## Integration
 
-- **Exact snippets:** `npx aireceipts-cli integrations opencode`.
+- **Exact snippets:** `aireceipts integrations opencode`.
 - opencode has no native in-app hook/statusline API. The CLI and PR command are
   the primary integration points; a terminal host such as tmux can poll
   `aireceipts statusline --cwd <repo>` for the same local session data.
 
 ## Receipts on your PRs
 
-`npx aireceipts-cli pr --post` attributes opencode sessions under the same
+`aireceipts pr --post` attributes opencode sessions under the same
 conservative branch rules as every agent — [how](../pr-receipts.md).
 
 ## Privacy

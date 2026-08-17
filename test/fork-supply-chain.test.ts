@@ -73,10 +73,13 @@ function offenders(files: string[], pattern: RegExp): string[] {
  *
  * Tier 1 covers code. These are files that tell a human or an agent to run
  * `npx aireceipts-cli`, or that link a reader at upstream — no less effective at pulling
- * upstream's package, just slower, because a person has to read the line first. There were
- * 24 when SPEC-0104 landed, across docs, the PR template, and an agent skill.
+ * upstream's package, just slower, because a person has to read the line first.
  *
- * A 24-entry allowlist would rot. A ceiling cannot: it fails when the number grows, and
+ * 24 when SPEC-0104 landed; 14 after the SPEC-0106 R11 sweep. What remains is rendered
+ * receipt samples pinned byte-identical to goldens (they change in SPEC-0103), references
+ * that name upstream *as* upstream and should survive, and files other specs delete whole.
+ *
+ * A per-file allowlist would rot. A ceiling cannot: it fails when the number grows, and
  * every spec that cleans a batch lowers it. When it reaches 0, delete this block and fold
  * the directories into GUARDED_DIRS.
  */
@@ -87,7 +90,7 @@ const INSTRUCTION_SCOPE_FILES = ["README.md", "CONTRIBUTING.md"];
 const HISTORICAL = [/^docs\/releases\//, /^docs\/spikes\//, /^docs\/internal\/research\//, /^docs\/CHANGELOG\.md$/];
 
 /** Ceiling, not a target. Lower it when a spec cleans a batch; never raise it. */
-const MAX_INSTRUCTION_FILES = 24;
+const MAX_INSTRUCTION_FILES = 14;
 
 describe("SPEC-0104 R8 — fork supply-chain fence", () => {
   const executable = GUARDED_DIRS.flatMap(walk);

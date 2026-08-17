@@ -17,7 +17,7 @@ You don't install anything first. One command reads your newest session and
 prices it:
 
 ```sh
-npx aireceipts-cli
+aireceipts
 ```
 
 The first time it runs, it prints a one-line note about anonymous diagnostics
@@ -65,7 +65,7 @@ empty-state guidance — jump to [Troubleshooting](12-troubleshooting.md).
 No sessions of your own yet? See one now:
 
 ```sh
-npx aireceipts-cli --demo
+aireceipts --demo
 ```
 
 It renders a bundled example session through the same pipeline your real
@@ -77,7 +77,7 @@ before your first run.
 Ask aireceipts what it found and what to do next:
 
 ```sh
-npx aireceipts-cli setup
+aireceipts setup
 ```
 
 The setup report only reports — it changes nothing about your agents, repos, or
@@ -90,8 +90,8 @@ tells you to run a supported agent session first.
 For exact snippets by assistant or CI surface:
 
 ```sh
-npx aireceipts-cli integrations
-npx aireceipts-cli integrations opencode
+aireceipts integrations
+aireceipts integrations opencode
 ```
 
 See [Choose an integration](15-integrations.md).
@@ -101,7 +101,7 @@ See [Choose an integration](15-integrations.md).
 One session is a number. The trailing week is a habit:
 
 ```sh
-npx aireceipts-cli week
+aireceipts week
 ```
 
 ```
@@ -145,14 +145,14 @@ aireceipts reads it as-is — no re-running anything. Sweep every existing sessi
 in one command:
 
 ```sh
-npx aireceipts-cli backfill
+aireceipts backfill
 ```
 
 That prints a summary of what it found (and writes nothing). To generate the
 receipts, add `--out`:
 
 ```sh
-npx aireceipts-cli backfill --out ./receipts
+aireceipts backfill --out ./receipts
 ```
 
 You get one receipt file per session — byte-identical to running
@@ -167,7 +167,7 @@ You won't remember to run a command after every session. Let Claude Code run it
 for you:
 
 ```sh
-npx aireceipts-cli install-hook
+aireceipts install-hook
 ```
 
 It shows you the exact change, asks before writing, and installs a `SessionEnd`
