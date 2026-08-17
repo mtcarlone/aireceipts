@@ -22,8 +22,10 @@ describe("preflight · checkManifest", () => {
     expect(checkManifest({ ...realPkg, bin: { "aireceipts-cli": "dist/cli.js" } }, null).some((m) => m.includes("bin.aireceipts"))).toBe(true);
   });
 
-  it("rejects private:true", () => {
-    expect(checkManifest({ ...realPkg, private: true }, null).some((m) => m.includes("private"))).toBe(true);
+  // SPEC-0104 R7 — inverted: this fork does not publish, so `private: true` is the
+  // required state and `private: false` is the violation.
+  it("rejects private:false", () => {
+    expect(checkManifest({ ...realPkg, private: false }, null).some((m) => m.includes("private"))).toBe(true);
   });
 
   it("rejects a files allowlist missing data/prices (runtime-required)", () => {

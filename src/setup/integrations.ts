@@ -17,7 +17,7 @@ export interface IntegrationRecipe {
 
 /**
  * SPEC-0104 R5 — this fork is not published to npm (`private: true`), so every recipe
- * invokes a locally installed `aireceipts` binary rather than `npx aireceipts-cli@latest`.
+ * invokes a locally installed `aireceipts` binary rather than an npx-against-upstream form.
  * An `npx` recipe here would install UPSTREAM's package on the adopter's machine, which is
  * the exact supply-chain coupling this milestone removes. Install once with INSTALL_COMMAND
  * below; from a clone of this repo, `node dist/cli.js` works with no install at all.
