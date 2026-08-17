@@ -9,7 +9,7 @@ transcripts and code are never uploaded (anonymous diagnostics are opt-out — s
 This page takes you from nothing to a receipt, a setup report, a weekly total,
 and optional automation — in about a minute.
 
-![Historical terminal recording of a synthetic Claude Code session and itemized aireceipts output. It predates the current ≥ lower-bound notation.](../../site/assets/quickstart.gif)
+![Historical terminal recording of a synthetic Claude Code session and itemized aireceipts output. It predates the current ≥ lower-bound notation.](../assets/quickstart.gif)
 
 ## 1. Run it
 

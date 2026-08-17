@@ -34,10 +34,10 @@ const DEFERRED: Record<string, string> = {
   "src/pr/body.ts": "SPEC-0103 R5 — the details hint in the PR comment",
   "src/pr/publish.ts": "SPEC-0103 R2 — VIEWER_URL/SAMOSA_URL die with the artifact flow",
   // Owned by other specs in this milestone.
-  "scripts/build-docs-site.mjs": "SPEC-0102 R3 — the generator is deleted outright",
+  // scripts/build-docs-site.mjs was here until SPEC-0102 deleted it with the site.
   "scripts/cite-check.ts": "SPEC-0105 R4 — the liveness fetch and its user-agent",
   "scripts/preflight-release.mjs": "SPEC-0103 R7 — asserts package.json.repository",
-  ".github/FUNDING.yml": "SPEC-0103 R4 — the samosa tip link and funding field",
+  // .github/FUNDING.yml was here until SPEC-0103 R4 stripped funding outright.
   ".github/workflows/scorecard.yml": "SPEC-0105 R1 — the workflow is deleted outright",
   // Still names the upstream maintainer as the contact for conduct reports.
   ".github/CODE_OF_CONDUCT.md": "SPEC-0106 R4 — doc truth-up",

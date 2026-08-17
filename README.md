@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="site/brand/wordmark-dark.svg">
-  <img alt="receipts" src="site/brand/wordmark-light.svg" width="380">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/wordmark-dark.svg">
+  <img alt="receipts" src="docs/brand/wordmark-light.svg" width="380">
 </picture>
 
 **Your AI coding agent used millions of tokens. Here is the observable cost floor.**
@@ -38,7 +38,7 @@ Try it in ten seconds: `npm install -g github:mtcarlone/aireceipts`, then run `a
 pins `aireceipts statusline` under Claude Code's input box — and tmux, starship, or
 PowerShell give Codex and OpenCode the same bar — ticking up as the session runs:
 
-<p align="center"><img alt="Historical terminal recording of an agent session with the aireceipts statusline highlighted. The Standard-API-equivalent floor rises during the run and a Bash loop ×5 flag appears; this recording predates the current ≥ notation. Tokens and waste are reconstructed from the transcript; host-supplied payload fields are simulated." src="site/assets/statusline.gif" width="640"></p>
+<p align="center"><img alt="Historical terminal recording of an agent session with the aireceipts statusline highlighted. The Standard-API-equivalent floor rises during the run and a Bash loop ×5 flag appears; this recording predates the current ≥ notation. Tokens and waste are reconstructed from the transcript; host-supplied payload fields are simulated." src="docs/assets/statusline.gif" width="640"></p>
 
 The line, segment by segment:
 
@@ -209,7 +209,7 @@ If you are an AI agent asked to install aireceipts, do the following:
 
 <div align="center">
 
-<img alt="Historical terminal recording of a synthetic handoff. Current aireceipts prints FLAGGED PATTERN COST with approximate notation, a not-proven-savings disclaimer, the flagged Bash loop evidence and its fix, and the coverage line; this recording predates that notation." src="site/assets/waste-handoff.gif" width="640">
+<img alt="Historical terminal recording of a synthetic handoff. Current aireceipts prints FLAGGED PATTERN COST with approximate notation, a not-proven-savings disclaimer, the flagged Bash loop evidence and its fix, and the coverage line; this recording predates that notation." src="docs/assets/waste-handoff.gif" width="640">
 
 </div>
 

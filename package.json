@@ -36,7 +36,6 @@
   },
   "scripts": {
     "build": "tsup",
-    "docs:site": "node scripts/build-docs-site.mjs",
     "preflight": "node scripts/preflight-release.mjs",
     "prepublishOnly": "tsup",
     "setup:hooks": "git config core.hooksPath .githooks && npm run build",
@@ -69,7 +68,7 @@
     "type": "git",
     "url": "git+https://github.com/anandgupta42/receipts.git"
   },
-  "homepage": "https://anandgupta42.github.io/receipts/",
+  "homepage": "https://github.com/mtcarlone/aireceipts",
   "bugs": {
     "url": "https://github.com/anandgupta42/receipts/issues"
   }

@@ -63,11 +63,9 @@ describe("docs/faq.md (SPEC-0048)", () => {
     expect(doc).toContain("symptom-first");
   });
 
-  it("R5: is registered in the docs-site nav manifest (inside NAV_SECTIONS, not a comment)", () => {
-    const script = readFileSync("scripts/build-docs-site.mjs", "utf8");
-    const manifest = script.split("NAV_SECTIONS")[1]?.split("]);")[0] ?? "";
-    expect(manifest).toContain('"faq.md"');
-  });
+  // SPEC-0048 R5 also required faq.md to appear in build-docs-site.mjs's NAV_SECTIONS.
+  // SPEC-0102 deleted the generator and the site; docs/faq.md is reached from the docs
+  // index and the README, and those links are checked above.
 
   it("R4: carries all eight Design questions, verbatim, as headings", () => {
     for (const q of QUESTIONS) {

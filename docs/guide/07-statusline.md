@@ -10,7 +10,7 @@ Code's `statusLine` config:
 [aireceipts] Opus · ≥$4.20 · ≥$9/hr · 128k · ctx 42% · 5h 24% ↺2h13m
 ```
 
-![An agent session replayed in a Claude Code-shaped terminal — tool rows scrolling above the input box, the aireceipts meter highlighted beneath it, ticking up as the session runs; host-supplied payload fields simulated.](../../site/assets/statusline.gif)
+![An agent session replayed in a Claude Code-shaped terminal — tool rows scrolling above the input box, the aireceipts meter highlighted beneath it, ticking up as the session runs; host-supplied payload fields simulated.](../assets/statusline.gif)
 
 ## Set it up
 
