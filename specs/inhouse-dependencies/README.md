@@ -94,6 +94,48 @@ until you rebuild and commit 52 generated HTML files. Deleting the site deletes 
 | [SPEC-0106](./SPEC-0106-truth-up-constitution-and-docs.md) | all | The claims left false by 0100–0105 | Low — must land last |
 | [SPEC-0107](./SPEC-0107-user-invoked-price-refresh.md) | — | *Adds* `update-price`; **deferred, not this wave** | — |
 
+## Carve-out status (updated 2026-08-17)
+
+| Spec | Status |
+|---|---|
+| SPEC-0104 — CI supply chain | **shipped** |
+| SPEC-0102 — website | **shipped** (landed early: the site was blocking docs work) |
+| SPEC-0103 — upstream links | *partial* — funding stripped; the rendering half is pending |
+| SPEC-0106 — docs truth-up | *partial* — R11 sweep and R12 routing landed; the rest is pending |
+| SPEC-0100, 0101, 0105 | not started |
+
+### Upstream references still in the tree
+
+The fence (`test/fork-supply-chain.test.ts`) hard-fails on any upstream package or repo
+reference in an executable surface, and ratchets the rest. **14 files** still name upstream,
+down from 24. Every one is accounted for:
+
+| What | Where | Owner |
+|---|---|---|
+| Rendered receipt footer (`INSTALL_FOOTER_TEXT`, `REPOSITORY_URL`) | `src/receipt/branding.ts` + **7 doc samples** + 74 goldens | SPEC-0103 R5/R6 |
+| PR-comment details hint | `src/pr/body.ts` | SPEC-0103 R5 |
+| Viewer + samosa URLs | `src/pr/publish.ts` | SPEC-0103 R2/R4 |
+| `package.json.repository` assertion | `scripts/preflight-release.mjs` | SPEC-0103 R7 |
+| Cite-check user-agent | `scripts/cite-check.ts` | SPEC-0105 R4 |
+| Scorecard fork guard | `.github/workflows/scorecard.yml` | SPEC-0105 R1 (deleted whole) |
+| Conduct-report contact | `.github/CODE_OF_CONDUCT.md` | SPEC-0106 R4 |
+| npm-publish release process | `docs/internal/releasing.md` | SPEC-0106 R4 |
+| CII/best-practices self-assessment | `docs/internal/cii-best-practices.md` | SPEC-0106 R4 |
+| Deliberate references naming upstream *as* upstream | `README.md`, `docs/fork.md`, `docs/faq.md`, guides | **keep** |
+
+The last row is the one to watch: some references *should* survive. A fork that never names
+its upstream is not cleaner, it is less honest. The goal is zero *couplings*, not zero
+*mentions*.
+
+### The doc samples are the interesting deferral
+
+Seven rendered receipt samples across `README.md` and `docs/guide/**` still show
+`npx aireceipts-cli` in the centred footer. That is not an oversight: a guard pins every
+fenced receipt byte-identical to a committed golden, so the docs cannot show a footer the
+tool does not emit. They change in one motion with `INSTALL_FOOTER_TEXT` and the 74 goldens
+when SPEC-0103 lands. Editing them earlier would trade a real coupling for a documentation
+lie.
+
 ## Recommended sequencing
 
 ```

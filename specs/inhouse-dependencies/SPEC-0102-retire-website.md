@@ -1,7 +1,7 @@
 ---
 id: SPEC-0102
 title: Retire the website, its generator, and its CI gates
-status: draft
+status: shipped
 milestone: M-inhouse
 depends: [SPEC-0103]
 ---
@@ -83,6 +83,33 @@ needs no build step. This spec deletes the HTML mirror and everything that maint
   working tree gets clean. Revisit only if clone size becomes a real complaint.
 - **Removing the samosa tip *flag*** (`--samosa`). SPEC-0103 owns that call; this spec only
   deletes the page it links to.
+
+## Build notes (landed 2026-08-17)
+
+- **Landed ahead of its wave, for cause.** The generator refuses to run when a publishable
+  doc is missing from its `NAV_SECTIONS` manifest, so adding `docs/fork.md` failed the
+  hygiene gate outright — the site was no longer just taxing docs work, it was blocking it.
+  The R2 dependency on SPEC-0103 was already discharged, so this moved up.
+- **R6 was under-scoped.** Three more site-coupled assertions had to be retired, each with a
+  note recording why: `test/faq-doc.test.ts`'s nav-manifest check (the manifest is gone), and
+  `test/receipt/svg.test.ts`'s samosa-glyph drift pins — all three pinned copies were site
+  files, leaving `src/receipt/samosa-glyph.ts` as the only copy, so there is nothing left to
+  drift against.
+- **R7 covered more than the three GIFs.** `README.md` also referenced `site/brand/*.svg`
+  (the wordmark) and `site/assets/statusline.gif`. Assets in use moved to `docs/assets/` and
+  `docs/brand/`; the rest went with the site.
+- **R4 left orphans.** Removing the freshness gate orphaned `diffDirectories`,
+  `listFilesRecursive`, and three `node:fs`/`node:os` imports. All removed —
+  except `readdirSync`, which `checkWorkflowPins` still uses.
+- **R9 is not satisfiable yet, by design.** `src/pr/publish.ts` still holds two `github.io`
+  URLs (`VIEWER_URL`, `SAMOSA_URL`); they die with the artifact flow in SPEC-0103 R2. The
+  requirement's real obligation — leave no link pointing *into the deleted directory* — is
+  met. The assertion is carried by `test/fork-supply-chain.test.ts`'s DEFERRED entry until
+  then.
+
+Verification at landing: `tsc`, `eslint`, `vitest` (144 files / 2,174 tests),
+`verify-goldens`, `hygiene`, `spec-lint` — all exit 0. Goldens unchanged.
+15,291 lines deleted.
 
 ## Test matrix
 
