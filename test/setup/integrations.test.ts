@@ -18,7 +18,11 @@ describe("SPEC-0050 integration recipes", () => {
     for (const target of ["claude-code", "codex", "opencode", "cursor"] as const) {
       const recipe = integrationRecipe(target);
       expect(recipe).toBeDefined();
-      expect(recipe?.snippet).toContain("npx aireceipts-cli");
+      // SPEC-0104 R5 — recipes invoke the locally installed fork binary. An
+      // `npx aireceipts-cli` recipe would install UPSTREAM's package.
+      expect(recipe?.snippet).toContain("aireceipts");
+      expect(recipe?.snippet).not.toContain("npx aireceipts-cli");
+      expect(recipe?.snippet).not.toContain("anandgupta42");
       expect(recipe?.snippet).not.toMatch(/price table|parser|attributeByTool|buildReceiptModel/i);
     }
   });
@@ -28,7 +32,8 @@ describe("SPEC-0050 integration recipes", () => {
     expect(matrix).toContain("AIRECEIPTS INTEGRATIONS");
     expect(matrix).toContain("claude-code");
     expect(matrix).toContain("opencode");
-    expect(matrix).toContain("npx aireceipts-cli integrations");
+    expect(matrix).toContain("aireceipts integrations");
+    expect(matrix).not.toContain("npx aireceipts-cli");
 
     // #192 — a value whose dotted row would leave no room for the label must
     // fall back to `Label: value`, never truncate the label to "Sta…".
@@ -47,15 +52,15 @@ describe("SPEC-0050 integration recipes", () => {
     expect(JSON.parse(codexHook)).toEqual(JSON.parse(claudeHook));
     expect(rendered).toContain(["# .codex/hooks.json", "", "```json", codexHook, "```"].join("\n"));
     expect(renderIntegrationRecipe(codex!)).toContain(["# .codex/hooks.json", "", "```json", codexHook, "```"].join("\n"));
-    expect(rendered).toContain("npx -y aireceipts-cli@latest hook pre-push");
+    expect(rendered).toContain("aireceipts hook pre-push");
     expect(rendered).not.toContain("Codex is manual for now");
-    const npmNativeWorkflow = readFileSync("docs/adopt/pr-check-caller.yml", "utf8").trimEnd();
-    const reusableWorkflow = readFileSync("docs/adopt/pr-receipt-check-caller.yml", "utf8").trimEnd();
-    expect(rendered).toContain(["```yaml", reusableWorkflow, "```"].join("\n"));
-    expect(rendered.indexOf("uses: anandgupta42/receipts/.github/workflows/pr-receipt-check.yml@latest")).toBeLessThan(
-      rendered.indexOf("ALTERNATIVE: self-contained npm-native pr-check"),
-    );
-    expect(rendered).toContain(["```yaml", npmNativeWorkflow, "```"].join("\n"));
+    // SPEC-0104 R5/R6 — one self-contained caller, kept byte-identical to the
+    // committed adopter kit. The reusable-workflow caller is gone: it pointed at
+    // upstream's repo, and the workflow it called now builds from its own source.
+    const prCheckWorkflow = readFileSync("docs/adopt/pr-check-caller.yml", "utf8").trimEnd();
+    expect(rendered).toContain(["```yaml", prCheckWorkflow, "```"].join("\n"));
+    expect(rendered).not.toContain("uses: anandgupta42/receipts");
+    expect(rendered).toContain("npm install -g github:mtcarlone/aireceipts");
     expect(rendered).toContain("notice-only");
     expect(rendered).toContain("CI never generates receipts");
   });
