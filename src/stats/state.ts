@@ -1,24 +1,32 @@
-import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
-export interface TelemetryState {
+/**
+ * Local-only counters at `~/.aireceipts/state.json`, backing `aireceipts stats`.
+ *
+ * SPEC-0100 — relocated from `src/telemetry/state.ts`, minus everything that existed to
+ * correlate remote events. Gone: `installId` (an identifier has no purpose without a
+ * recipient), `installHashOf` (its salted hash), `ensureInstallId`, and `milestones`
+ * (activation events fired once and shipped out). What remains never leaves the machine.
+ *
+ * A file written by v0.11.0 or earlier still parses: the dropped fields are ignored on read
+ * and simply not re-written, so the counters survive the upgrade rather than resetting.
+ */
+export interface StatsState {
   schemaVersion: 1;
-  installId?: string;
   firstRunAt?: string;
   runCount: number;
   receiptCount: number;
-  milestones: Record<string, true>;
 }
 
 export interface StateUpdateResult {
-  state: TelemetryState;
+  state: StatsState;
   recovered: boolean;
 }
 
-function freshState(): TelemetryState {
-  return { schemaVersion: 1, runCount: 0, receiptCount: 0, milestones: {} };
+function freshState(): StatsState {
+  return { schemaVersion: 1, runCount: 0, receiptCount: 0 };
 }
 
 function statePath(homeOverride?: string): string {
@@ -29,7 +37,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function parseState(raw: string): TelemetryState | undefined {
+function parseState(raw: string): StatsState | undefined {
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
@@ -41,38 +49,24 @@ function parseState(raw: string): TelemetryState | undefined {
   }
   const runCount = parsed.runCount;
   const receiptCount = parsed.receiptCount;
-  const milestones = parsed.milestones;
   if (
     typeof runCount !== "number" ||
     !Number.isInteger(runCount) ||
     runCount < 0 ||
     typeof receiptCount !== "number" ||
     !Number.isInteger(receiptCount) ||
-    receiptCount < 0 ||
-    !isRecord(milestones)
+    receiptCount < 0
   ) {
     return undefined;
   }
-  const cleanMilestones: Record<string, true> = {};
-  for (const [key, value] of Object.entries(milestones)) {
-    if (value === true) {
-      cleanMilestones[key] = true;
-    }
-  }
-  const state: TelemetryState = { schemaVersion: 1, runCount, receiptCount, milestones: cleanMilestones };
-  // Only a v4-shaped UUID may persist as the install id: a corrupted or hand-edited
-  // file could otherwise carry banned free text (a path, a hostname) into the salted
-  // hash that goes on the wire (SPEC-0043 R6). Anything else is treated as absent.
-  if (typeof parsed.installId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(parsed.installId)) {
-    state.installId = parsed.installId;
-  }
+  const state: StatsState = { schemaVersion: 1, runCount, receiptCount };
   if (typeof parsed.firstRunAt === "string") {
     state.firstRunAt = parsed.firstRunAt;
   }
   return state;
 }
 
-async function readStateWithMeta(homeOverride?: string): Promise<{ state: TelemetryState; recovered: boolean }> {
+async function readStateWithMeta(homeOverride?: string): Promise<{ state: StatsState; recovered: boolean }> {
   try {
     const raw = await readFile(statePath(homeOverride), "utf8");
     const parsed = parseState(raw);
@@ -82,11 +76,11 @@ async function readStateWithMeta(homeOverride?: string): Promise<{ state: Teleme
   }
 }
 
-export async function readState(homeOverride?: string): Promise<TelemetryState> {
+export async function readState(homeOverride?: string): Promise<StatsState> {
   return (await readStateWithMeta(homeOverride)).state;
 }
 
-async function writeState(path: string, state: TelemetryState): Promise<void> {
+async function writeState(path: string, state: StatsState): Promise<void> {
   await mkdir(dirname(path), { recursive: true });
   const serialized = `${JSON.stringify(state, null, 2)}\n`;
   const tmp = `${path}.${process.pid}.${Date.now()}.${Math.random().toString(16).slice(2)}.tmp`;
@@ -95,12 +89,11 @@ async function writeState(path: string, state: TelemetryState): Promise<void> {
 }
 
 /**
- * Lock-free read-mutate-write: concurrent CLI runs are last-write-wins (SPEC-0043
- * R7 — a lost increment or a rare double-fired milestone is acceptable; corruption
- * is not, which the atomic tmp+rename write below guarantees).
+ * Lock-free read-mutate-write: concurrent CLI runs are last-write-wins (a lost increment on
+ * a local counter is acceptable; corruption is not, which the atomic tmp+rename guarantees).
  */
 export async function updateStateWithMeta(
-  mutate: (state: TelemetryState) => void,
+  mutate: (state: StatsState) => void,
   homeOverride?: string,
 ): Promise<StateUpdateResult | undefined> {
   try {
@@ -114,18 +107,6 @@ export async function updateStateWithMeta(
   }
 }
 
-export async function updateState(mutate: (state: TelemetryState) => void, homeOverride?: string): Promise<TelemetryState | undefined> {
+export async function updateState(mutate: (state: StatsState) => void, homeOverride?: string): Promise<StatsState | undefined> {
   return (await updateStateWithMeta(mutate, homeOverride))?.state;
-}
-
-export function ensureInstallId(state: TelemetryState, telemetryEnabled: boolean): string | undefined {
-  if (!telemetryEnabled) {
-    return undefined;
-  }
-  state.installId ??= randomUUID();
-  return state.installId;
-}
-
-export function installHashOf(installId: string): string {
-  return createHash("sha256").update(`aireceipts-install-v1:${installId}`).digest("hex");
 }

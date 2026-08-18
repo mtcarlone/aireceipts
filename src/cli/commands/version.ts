@@ -2,7 +2,7 @@
 // priority 185: below `--help` (190) so `--help` wins when both are passed, but
 // above every other command-selecting flag (methodology=180 and down) so
 // `--version` short-circuits any receipt/session work.
-import { getCliVersion } from "../../telemetry/helpers.js";
+import { getCliVersion } from "../../stats/version.js";
 import type { CommandContext, CommandDef } from "../types.js";
 
 function run(ctx: CommandContext): number {

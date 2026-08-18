@@ -5,14 +5,6 @@
 // command (R7 — shared helpers under common ownership); the context is only the
 // side-effecting seams.
 import type { CliOptions } from "./options.js";
-import type {
-  RecordExportGeneratedInput,
-  RecordHookConfiguredInput,
-  RecordIntegrationSurfaceRenderedInput,
-  RecordPrFlowCompletedInput,
-  RecordReceiptGeneratedInput,
-} from "../telemetry/index.js";
-import type { MilestoneValue } from "../telemetry/schemas.js";
 
 /** A one-invocation stdin/stdout/stderr trio; process streams in production, fakes in tests. */
 export interface CommandContext {
@@ -32,15 +24,13 @@ export interface CommandContext {
   };
   /** A single `[y/N]` confirmation read from `stdin` (hook install, and any new command). */
   prompt(question: string): Promise<boolean>;
-  /** Telemetry surface a command may read (recording/flush stays in `main()` — R6). */
-  readonly telemetry: {
-    showPayload(env: NodeJS.ProcessEnv): { enabled: boolean; events: readonly unknown[] };
-    noteReceiptGenerated(input: Omit<RecordReceiptGeneratedInput, "receiptOrdinal">, command?: string): Promise<void>;
-    recordExportGenerated(input: RecordExportGeneratedInput): void;
-    recordPrFlowCompleted(input: RecordPrFlowCompletedInput): void;
-    recordHookConfigured(input: RecordHookConfiguredInput): void;
-    recordIntegrationSurfaceRendered(input: RecordIntegrationSurfaceRenderedInput): void;
-    noteMilestone(milestone: MilestoneValue, command: string): Promise<void>;
+  /**
+   * Local counters (SPEC-0100). This replaced a 7-method telemetry surface whose other six
+   * methods all existed to build events for the wire; `~/.aireceipts/state.json` is the only
+   * destination left, and `aireceipts stats` is the only reader.
+   */
+  readonly stats: {
+    noteReceiptGenerated(): Promise<void>;
   };
   /** The assembled `--help` text (registry-driven), for the help command. */
   renderHelp(): string;
@@ -65,8 +55,6 @@ export interface CommandDef {
   /** Higher `priority` is checked first; the first `matches` hit wins. receipt = 0 (default). */
   readonly priority: number;
   matches(options: CliOptions): boolean;
-  /** SPEC-0075 R6 — invocation-level network flush policy; local recording still runs. */
-  shouldFlushTelemetry?(options: CliOptions): boolean;
   run(ctx: CommandContext): number | Promise<number>;
   readonly help?: HelpEntry;
 }
