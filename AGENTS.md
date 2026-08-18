@@ -47,8 +47,8 @@ No duplicated truths: one renderer, one price schema, one numbering scheme for s
 
 ## Invariants (I1–I6 — restate in every spec and skill; never violate)
 
-- **I1 — Deterministic; zero model calls; zero network in the product path.** Same
-  transcript → byte-identical receipt.
+- **I1 — Deterministic; zero model calls.** Same transcript → byte-identical receipt, on
+  any machine, at any time. (Network locality is I4's; I1 is only about determinism.)
 - **I2 — Never fabricate a dollar.** `$` renders only when a dated price-table row
   matches the session's model and date; otherwise render tokens. No silent fallback
   prices.
@@ -56,14 +56,14 @@ No duplicated truths: one renderer, one price schema, one numbering scheme for s
   methodology is one flag away (`--methodology`) and ships in `--json`; cheaper-model
   lines are labeled (arithmetic vs ≈ estimate), and no line ever claims another model
   would have completed the task.
-- **I4 — Local-first; diagnostics + adoption telemetry, disclosed and escapable.** The
-  product works fully offline. The only network call is content-free telemetry (Azure
-  App Insights): command, coarse buckets, versions, agent type, error class, parse-failure
-  signature, feature-usage enums, and a random (never machine-derived) install identifier
-  sent only as a salted hash — NEVER transcript content, prompts, file paths, repo names,
-  or dollar amounts; raw counts/timestamps never ship as payload fields. First-run notice;
-  `--telemetry-show` prints the exact payload; `AIRECEIPTS_TELEMETRY=off` or
-  `DO_NOT_TRACK=1` kills it. (SPEC-0002, SPEC-0043.)
+- **I4 — Local-first, always. Zero network in the product path.** The CLI reads transcripts
+  off disk and writes to stdout, files, and — only when explicitly invoked — `git`/`gh` for
+  PR receipts. There is no telemetry, no analytics, no phone-home, and no kill switch,
+  because there is nothing to kill. The one outbound call in the product is the GitHub
+  comment upsert behind `pr --post` (`src/pr/commentApi.ts`), which publishes a receipt the
+  user asked to publish. The one outbound call in the repo is the manually-dispatched price
+  tripwire, which pulls a public dataset and sends nothing. Both are fenced by
+  `test/no-telemetry.test.ts`. (SPEC-0100; supersedes SPEC-0002/SPEC-0043.)
 
 - **I5 — The receipt is a byte-stable contract.** Goldens gate all output changes.
 - **I6 — Facts, not rankings.** Report what a session cost; never rank models or agents
