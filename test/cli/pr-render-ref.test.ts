@@ -29,15 +29,7 @@ function fakeContext(argv: string[], stdin: NodeJS.ReadStream): { ctx: CommandCo
     now: () => 0,
     fs: { writeFile: async () => {} },
     prompt: async () => false,
-    telemetry: {
-      showPayload: () => ({ enabled: false, events: [] }),
-      noteReceiptGenerated: async () => {},
-      recordExportGenerated: () => {},
-      recordPrFlowCompleted: () => {},
-      recordHookConfigured: () => {},
-      recordIntegrationSurfaceRendered: () => {},
-      noteMilestone: async () => {},
-    },
+    stats: { noteReceiptGenerated: async () => {} },
     renderHelp: () => "",
   } as unknown as CommandContext;
   return { ctx, out: () => out, err: () => err };

@@ -170,7 +170,6 @@ async function makeTempDir(prefix: string): Promise<string> {
 async function makeHome(): Promise<string> {
   const home = await makeTempDir("aireceipts-home-");
   await mkdir(path.join(home, ".aireceipts"), { recursive: true });
-  await writeFile(path.join(home, ".aireceipts", "telemetry.json"), '{"shown":true}', "utf8");
   return home;
 }
 
@@ -180,9 +179,6 @@ function cliEnv(home: string): NodeJS.ProcessEnv {
     USERPROFILE: home,
     LOCALAPPDATA: path.join(home, "AppData", "Local"),
     AIRECEIPTS_HOME: home,
-    AIRECEIPTS_TELEMETRY: "off",
-    AIRECEIPTS_TELEMETRY_CONNECTION: "",
-    DO_NOT_TRACK: "1",
     NO_COLOR: "1",
   };
 }

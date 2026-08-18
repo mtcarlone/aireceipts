@@ -275,16 +275,12 @@ describe("SPEC-0020 R1/R2 — CLI surface", () => {
     const origErr = process.stderr.write.bind(process.stderr);
     process.stdout.write = ((s: string) => (out.push(String(s)), true)) as typeof process.stdout.write;
     process.stderr.write = ((s: string) => (err.push(String(s)), true)) as typeof process.stderr.write;
-    const saved = process.env.AIRECEIPTS_TELEMETRY;
-    process.env.AIRECEIPTS_TELEMETRY = "off";
     return {
       out,
       err,
       restore: () => {
         process.stdout.write = origOut;
         process.stderr.write = origErr;
-        if (saved === undefined) delete process.env.AIRECEIPTS_TELEMETRY;
-        else process.env.AIRECEIPTS_TELEMETRY = saved;
       },
     };
   }

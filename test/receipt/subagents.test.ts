@@ -22,7 +22,6 @@ import { buildMiniSummary, renderMiniReceipt } from "../../src/receipt/mini.js";
 import { DEFAULT_FORMAT, parseFormat, renderSegments } from "../../src/cli/statuslineSegments.js";
 import { toJsonModel } from "../../src/receipt/json.js";
 import { receiptJsonSchema } from "../../src/receipt/exportSchema.js";
-import { receiptTelemetryFromModels } from "../../src/cli/common/telemetry.js";
 import { compareDeltaLine } from "../../src/receipt/compare.js";
 
 const PARENT_FIXTURE = "test/fixtures/claude-code/clean-with-subagents.jsonl";
@@ -470,12 +469,8 @@ describe("SPEC-0061 R5 — --json aggregate", () => {
   });
 });
 
-describe("SPEC-0061 R6 — telemetry boolean and docs parity", () => {
-  it("hasSubagents is true iff a model carries the aggregate", () => {
-    const base = { surface: "receipt" as const, outputMode: "text" as const, template: "none" as const, turnCount: 1, toolCallCount: 1, detailsView: false };
-    expect(receiptTelemetryFromModels({ ...base, models: [baseModel({ subagents: AGG })] }).hasSubagents).toBe(true);
-    expect(receiptTelemetryFromModels({ ...base, models: [baseModel()] }).hasSubagents).toBe(false);
-  });
+// SPEC-0100 — the hasSubagents telemetry-boolean case was deleted with the payload builder.
+describe("SPEC-0061 R6 — docs parity", () => {
 
   it("docs/statusline.md documents the inclusion and the host refresh-cadence limitation", () => {
     const doc = readFileSync("docs/statusline.md", "utf8");

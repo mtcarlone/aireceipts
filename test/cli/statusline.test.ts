@@ -155,7 +155,7 @@ describe("loadFromCwd (SPEC-0075 R1, fixture-injected)", () => {
       );
 
     const { code, output } = await captureStdout(() =>
-      runStatusline(stdinStub("", true), async () => null, undefined, undefined, {
+      runStatusline(stdinStub("", true), async () => null, undefined, {
         cwd: "/repo/sub",
         loadFromCwdFn: scopedLoader,
       }),
@@ -225,7 +225,7 @@ describe("loadFromCwd (SPEC-0075 R1, fixture-injected)", () => {
       );
 
     const { code, output } = await captureStdout(() =>
-      runStatusline(stdinStub("", true), async () => null, undefined, undefined, {
+      runStatusline(stdinStub("", true), async () => null, undefined, {
         cwd: "/my-repo",
         loadFromCwdFn: scopedLoader,
       }),
@@ -257,7 +257,7 @@ describe("loadFromCwd (SPEC-0075 R1, fixture-injected)", () => {
       );
 
     const { code, output } = await captureStdout(() =>
-      runStatusline(stdinStub("", true), async () => null, undefined, undefined, {
+      runStatusline(stdinStub("", true), async () => null, undefined, {
         cwd: "/my-repo",
         loadFromCwdFn: scopedLoader,
       }),
@@ -275,7 +275,7 @@ describe("loadFromCwd (SPEC-0075 R1, fixture-injected)", () => {
       loadFromCwd(cwd, async () => [collision], async () => collision);
 
     const { code, output } = await captureStdout(() =>
-      runStatusline(stdinStub("", true), async () => fixture, undefined, undefined, {
+      runStatusline(stdinStub("", true), async () => fixture, undefined, {
         cwd: "/my-repo",
         loadFromCwdFn: scopedLoader,
       }),
@@ -295,9 +295,7 @@ describe("loadFromCwd (SPEC-0075 R1, fixture-injected)", () => {
           return loadById("claude-code", fixturePath("clean-multi-tool-2-models.jsonl"));
         },
         undefined,
-        undefined,
-        { cwd: "/repo", loadFromCwdFn: async () => null },
-      ),
+        { cwd: "/repo", loadFromCwdFn: async () => null }),
     );
 
     expect(code).toBe(0);
@@ -313,7 +311,7 @@ describe("runStatusline (R3/R4 end-to-end)", () => {
     const baseline = await captureStdout(() => runStatusline(stdinStub(payload), async () => null));
     let scopedLoaderCalled = false;
     const scoped = await captureStdout(() =>
-      runStatusline(stdinStub(payload), async () => null, undefined, undefined, {
+      runStatusline(stdinStub(payload), async () => null, undefined, {
         cwd: "/some/other/project",
         loadFromCwdFn: async () => {
           scopedLoaderCalled = true;
@@ -330,7 +328,7 @@ describe("runStatusline (R3/R4 end-to-end)", () => {
     const transcriptPath = fixturePath("clean-multi-tool-2-models.jsonl");
     const loadFromDiskFn = async (): Promise<Session | null> => loadById("claude-code", transcriptPath);
     const baseline = await captureStdout(() => runStatusline(stdinStub("", true), loadFromDiskFn));
-    const explicitDefaults = await captureStdout(() => runStatusline(stdinStub("", true), loadFromDiskFn, undefined, undefined, {}));
+    const explicitDefaults = await captureStdout(() => runStatusline(stdinStub("", true), loadFromDiskFn, undefined, {}));
 
     expect(explicitDefaults).toEqual(baseline);
   });
@@ -340,7 +338,7 @@ describe("runStatusline (R3/R4 end-to-end)", () => {
     let loadedCwd: string | undefined;
 
     const { code, output } = await captureStdout(() =>
-      runStatusline(stdinStub("", true), async () => null, undefined, undefined, {
+      runStatusline(stdinStub("", true), async () => null, undefined, {
         cwd: ".",
         loadFromCwdFn: async (cwd) => {
           loadedCwd = cwd;
@@ -361,7 +359,7 @@ describe("runStatusline (R3/R4 end-to-end)", () => {
     for (const absolute of ["/home/dev/webapp", "C:\\repo\\sub"]) {
       let loadedCwd: string | undefined;
       await captureStdout(() =>
-        runStatusline(stdinStub("", true), async () => null, undefined, undefined, {
+        runStatusline(stdinStub("", true), async () => null, undefined, {
           cwd: absolute,
           loadFromCwdFn: async (cwd) => {
             loadedCwd = cwd;
@@ -378,7 +376,7 @@ describe("runStatusline (R3/R4 end-to-end)", () => {
     await writeFile(configPath, JSON.stringify({ items: ["tokens", "brand", "cost", "brand"] }), "utf8");
     const transcriptPath = fixturePath("clean-multi-tool-2-models.jsonl");
     const { code, output } = await captureStdout(() =>
-      runStatusline(stdinStub(JSON.stringify({ transcript_path: transcriptPath })), async () => null, undefined, undefined, {
+      runStatusline(stdinStub(JSON.stringify({ transcript_path: transcriptPath })), async () => null, undefined, {
         formatConfigPath: configPath,
       }),
     );
@@ -392,7 +390,7 @@ describe("runStatusline (R3/R4 end-to-end)", () => {
     await writeFile(configPath, JSON.stringify({ items: ["tokens"] }), "utf8");
     const transcriptPath = fixturePath("clean-multi-tool-2-models.jsonl");
     const { code, output } = await captureStdout(() =>
-      runStatusline(stdinStub(JSON.stringify({ transcript_path: transcriptPath })), async () => null, undefined, undefined, {
+      runStatusline(stdinStub(JSON.stringify({ transcript_path: transcriptPath })), async () => null, undefined, {
         format: "cost,brand",
         formatConfigPath: configPath,
       }),
@@ -414,11 +412,11 @@ describe("runStatusline (R3/R4 end-to-end)", () => {
     const transcriptPath = fixturePath("clean-multi-tool-2-models.jsonl");
     const payload = JSON.stringify({ transcript_path: transcriptPath });
     const baseline = await captureStdout(() =>
-      runStatusline(stdinStub(payload), async () => null, undefined, undefined, { formatConfigPath: absentPath }),
+      runStatusline(stdinStub(payload), async () => null, undefined, { formatConfigPath: absentPath }),
     );
     let err = "";
     const actual = await captureStdout(() =>
-      runStatusline(stdinStub(payload), async () => null, undefined, undefined, {
+      runStatusline(stdinStub(payload), async () => null, undefined, {
         formatConfigPath: configPath,
         writeError: (s) => {
           err += s;
@@ -437,11 +435,11 @@ describe("runStatusline (R3/R4 end-to-end)", () => {
     const payload = JSON.stringify({ transcript_path: transcriptPath });
     const absentPath = path.join(isolatedHome, "absent-unreadable-default.json");
     const baseline = await captureStdout(() =>
-      runStatusline(stdinStub(payload), async () => null, undefined, undefined, { formatConfigPath: absentPath }),
+      runStatusline(stdinStub(payload), async () => null, undefined, { formatConfigPath: absentPath }),
     );
     let err = "";
     const actual = await captureStdout(() =>
-      runStatusline(stdinStub(payload), async () => null, undefined, undefined, {
+      runStatusline(stdinStub(payload), async () => null, undefined, {
         formatConfigPath: isolatedHome,
         writeError: (s) => {
           err += s;
@@ -457,7 +455,7 @@ describe("runStatusline (R3/R4 end-to-end)", () => {
     const transcriptPath = fixturePath("clean-multi-tool-2-models.jsonl");
     let err = "";
     const baseline = await captureStdout(() =>
-      runStatusline(stdinStub(JSON.stringify({ transcript_path: transcriptPath })), async () => null, undefined, undefined, {
+      runStatusline(stdinStub(JSON.stringify({ transcript_path: transcriptPath })), async () => null, undefined, {
         formatConfigPath: path.join(isolatedHome, "definitely-absent.json"),
         writeError: (s) => {
           err += s;
@@ -492,7 +490,7 @@ describe("runStatusline (R3/R4 end-to-end)", () => {
     await writeFile(configPath, JSON.stringify({ items: ["tokens"] }), "utf8");
     let err = "";
     const { code, output } = await captureStdout(() =>
-      runStatusline(stdinStub("", true), async () => null, undefined, undefined, {
+      runStatusline(stdinStub("", true), async () => null, undefined, {
         format: "bogus",
         formatConfigPath: configPath,
         writeError: (s) => {
@@ -611,7 +609,7 @@ describe("runStatusline (R3/R4 end-to-end)", () => {
     const { parseOptions } = await import("../../src/cli/options.js");
     expect(parseOptions(["statusline", "--format"]).format).toBe("");
     let err = "";
-    const code = await runStatusline(stdinStub("", true), async () => null, () => {}, undefined, {
+    const code = await runStatusline(stdinStub("", true), async () => null, () => {}, {
       format: "",
       writeError: (s) => {
         err += s;
@@ -635,7 +633,7 @@ describe("runStatusline (R3/R4 end-to-end)", () => {
     for (const cwd of ["", "  "]) {
       let err = "";
       const { code, output } = await captureStdout(() =>
-        runStatusline(stdinStub("", true), async () => null, undefined, undefined, {
+        runStatusline(stdinStub("", true), async () => null, undefined, {
           cwd,
           writeError: (s) => {
             err += s;
@@ -649,28 +647,6 @@ describe("runStatusline (R3/R4 end-to-end)", () => {
     }
   });
 
-  it("SPEC-0062 R5 / SPEC-0075 R6: telemetry records format, scope, and config booleans only", async () => {
-    const transcriptPath = fixturePath("clean-multi-tool-2-models.jsonl");
-    const stdin1 = stdinStub(JSON.stringify({ transcript_path: transcriptPath }));
-    const infos: Array<{ customFormat: boolean; scoped: boolean; configFile: boolean }> = [];
-    await captureStdout(() => runStatusline(stdin1, async () => null, undefined, (i) => void infos.push(i)));
-    const stdin2 = stdinStub(JSON.stringify({ transcript_path: transcriptPath }));
-    await captureStdout(() =>
-      runStatusline(stdin2, async () => null, undefined, (i) => void infos.push(i), {
-        format: "brand,cost",
-        cwd: "/repo",
-      }),
-    );
-    const configPath = path.join(isolatedHome, "telemetry-config.json");
-    await writeFile(configPath, JSON.stringify({ items: ["brand", "tokens"] }), "utf8");
-    const stdin3 = stdinStub(JSON.stringify({ transcript_path: transcriptPath }));
-    await captureStdout(() =>
-      runStatusline(stdin3, async () => null, undefined, (i) => void infos.push(i), { formatConfigPath: configPath }),
-    );
-    expect(infos.map((i) => i.customFormat)).toEqual([false, true, false]);
-    expect(infos.map((i) => i.scoped)).toEqual([false, true, false]);
-    expect(infos.map((i) => i.configFile)).toEqual([false, false, true]);
-  });
 
   it("SPEC-0062 R3 mixed mode: dead transcript_path falls back to disk for the session, but payload quota still renders", async () => {
     const transcriptPath = fixturePath("clean-multi-tool-2-models.jsonl");
@@ -696,7 +672,7 @@ describe("runStatusline (R3/R4 end-to-end)", () => {
     });
     const started = performance.now();
     const { code, output } = await captureStdout(() =>
-      runStatusline(stdinStub(payload), async () => null, undefined, undefined, {
+      runStatusline(stdinStub(payload), async () => null, undefined, {
         format: "brand,cost,tokens,waste,quota5h,quota7d,quotaEta",
         nowMs: 1_800_000_000_000,
         quotaStatePath: statePath,
@@ -744,7 +720,7 @@ describe("runStatusline (R3/R4 end-to-end)", () => {
 
     const started = performance.now();
     const { code, output } = await captureStdout(() =>
-      runStatusline(stdinStub("", true), async () => null, undefined, undefined, {
+      runStatusline(stdinStub("", true), async () => null, undefined, {
         cwd: requestedCwd,
         loadFromCwdFn: scopedLoader,
       }),
@@ -760,7 +736,7 @@ describe("runStatusline (R3/R4 end-to-end)", () => {
     const transcriptPath = fixturePath("clean-multi-tool-2-models.jsonl");
     const payload = JSON.stringify({ transcript_path: transcriptPath, model: { id: "claude-opus-4-8", display_name: "Opus" } });
     const { code, output } = await captureStdout(() =>
-      runStatusline(stdinStub(payload), async () => null, undefined, undefined, { format: "brand,model" }),
+      runStatusline(stdinStub(payload), async () => null, undefined, { format: "brand,model" }),
     );
     expect(code).toBe(0);
     expect(output).toBe("[aireceipts] Opus\n");
@@ -772,7 +748,7 @@ describe("runStatusline (R3/R4 end-to-end)", () => {
     const transcriptPath = fixturePath("clean-multi-tool-2-models.jsonl");
     const payload = JSON.stringify({ transcript_path: transcriptPath, model: { id: "claude-opus-4-8", display_name: "Opus" } });
     const { code, output } = await captureStdout(() =>
-      runStatusline(stdinStub(payload), async () => null, undefined, undefined, { formatConfigPath: configPath }),
+      runStatusline(stdinStub(payload), async () => null, undefined, { formatConfigPath: configPath }),
     );
     expect(code).toBe(0);
     expect(output).toBe("[aireceipts] Opus\n");

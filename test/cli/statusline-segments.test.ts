@@ -289,14 +289,12 @@ describe("SPEC-0062 R3 — runStatusline fail-fast on a malformed format", () =>
       (s) => {
         out += s;
       },
-      undefined,
       {
         format: "brand,bogus",
         writeError: (s) => {
           err += s;
         },
-      },
-    );
+      });
     expect(code).toBe(1);
     expect(out).toBe("");
     expect(err).toContain('unknown statusline segment "bogus"');

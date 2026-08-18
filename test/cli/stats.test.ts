@@ -14,16 +14,13 @@ interface RunResult {
 describe("SPEC-0043 R7 stats command", () => {
   let home: string;
   let savedHome: string | undefined;
-  let savedTelemetry: string | undefined;
   let origOut: typeof process.stdout.write;
   let origErr: typeof process.stderr.write;
 
   beforeEach(async () => {
     home = await mkdtemp(join(tmpdir(), "aireceipts-stats-"));
     savedHome = process.env.AIRECEIPTS_HOME;
-    savedTelemetry = process.env.AIRECEIPTS_TELEMETRY;
     process.env.AIRECEIPTS_HOME = home;
-    process.env.AIRECEIPTS_TELEMETRY = "off";
     origOut = process.stdout.write.bind(process.stdout);
     origErr = process.stderr.write.bind(process.stderr);
   });
@@ -33,15 +30,12 @@ describe("SPEC-0043 R7 stats command", () => {
     process.stderr.write = origErr;
     if (savedHome === undefined) delete process.env.AIRECEIPTS_HOME;
     else process.env.AIRECEIPTS_HOME = savedHome;
-    if (savedTelemetry === undefined) delete process.env.AIRECEIPTS_TELEMETRY;
-    else process.env.AIRECEIPTS_TELEMETRY = savedTelemetry;
     rmSync(home, { recursive: true, force: true });
   });
 
   function seedState(state: unknown): void {
     mkdirSync(join(home, ".aireceipts"), { recursive: true });
     writeFileSync(join(home, ".aireceipts", "state.json"), typeof state === "string" ? state : JSON.stringify(state), "utf8");
-    writeFileSync(join(home, ".aireceipts", "telemetry.json"), JSON.stringify({ shown: true }), "utf8");
   }
 
   async function run(argv: string[]): Promise<RunResult> {

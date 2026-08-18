@@ -26,15 +26,7 @@ function fakeContext(payload: string): { ctx: CommandContext; out: () => string;
     now: () => 0,
     fs: { writeFile: async () => {} },
     prompt: async () => false,
-    telemetry: {
-      showPayload: () => ({ enabled: false, events: [] }),
-      noteReceiptGenerated: async () => {},
-      recordExportGenerated: () => {},
-      recordPrFlowCompleted: () => {},
-      recordHookConfigured: () => {},
-      recordIntegrationSurfaceRendered: () => {},
-      noteMilestone: async () => {},
-    },
+    stats: { noteReceiptGenerated: async () => {} },
     renderHelp: () => "",
   } as unknown as CommandContext;
   return { ctx, out: () => out, err: () => err };
@@ -139,7 +131,6 @@ describe("SPEC-0073 hook pre-push lifecycle silence", () => {
       HOME: process.env.HOME,
       USERPROFILE: process.env.USERPROFILE,
       AIRECEIPTS_HOME: process.env.AIRECEIPTS_HOME,
-      AIRECEIPTS_TELEMETRY: process.env.AIRECEIPTS_TELEMETRY,
     };
     const origIn = process.stdin;
     const origOut = process.stdout.write.bind(process.stdout);
@@ -158,7 +149,6 @@ describe("SPEC-0073 hook pre-push lifecycle silence", () => {
     process.env.HOME = "/tmp/aireceipts-hook-main-test";
     process.env.USERPROFILE = "/tmp/aireceipts-hook-main-test";
     delete process.env.AIRECEIPTS_HOME;
-    delete process.env.AIRECEIPTS_TELEMETRY;
     try {
       expect(await main(["hook", "pre-push"])).toBe(0);
       expect(out).toBe("");

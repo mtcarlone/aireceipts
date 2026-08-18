@@ -39,8 +39,6 @@ describe("SPEC-0027 R4 --artifact CLI surface", () => {
     const errWrites: string[] = [];
     const savedOut = process.stdout.write.bind(process.stdout);
     const savedErr = process.stderr.write.bind(process.stderr);
-    const savedTelemetry = process.env.AIRECEIPTS_TELEMETRY;
-    process.env.AIRECEIPTS_TELEMETRY = "off";
     process.stdout.write = ((s: string) => (outWrites.push(String(s)), true)) as typeof process.stdout.write;
     process.stderr.write = ((s: string) => (errWrites.push(String(s)), true)) as typeof process.stderr.write;
     try {
@@ -51,7 +49,6 @@ describe("SPEC-0027 R4 --artifact CLI surface", () => {
     } finally {
       process.stdout.write = savedOut;
       process.stderr.write = savedErr;
-      process.env.AIRECEIPTS_TELEMETRY = savedTelemetry;
     }
   });
 });
