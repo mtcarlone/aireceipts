@@ -38,9 +38,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    env:
-      AIRECEIPTS_TELEMETRY: "off"
-      DO_NOT_TRACK: "1"
     steps:
       # BASE sha, not the PR merge commit: the PR under test must not be able to modify
       # the renderer or the sanitizer that inspects its own payload.
@@ -82,9 +79,6 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    env:
-      AIRECEIPTS_TELEMETRY: "off"
-      DO_NOT_TRACK: "1"
     steps:
       # BASE sha again: this job holds the write token and runs check-pr-receipt.mjs, the
       # script that decides pass/fail. A PR must not be able to edit its own judge.
