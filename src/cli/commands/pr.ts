@@ -3,8 +3,6 @@
 // upserts via gh; without it, a dry run prints the body.
 import { runPrDetailed } from "../../pr/index.js";
 import type { CommandContext, CommandDef } from "../types.js";
-import { receiptTelemetryFromModels } from "../common/telemetry.js";
-import { setExitClass } from "../exitClass.js";
 
 async function run(ctx: CommandContext): Promise<number> {
   const result = await runPrDetailed({
@@ -19,48 +17,13 @@ async function run(ctx: CommandContext): Promise<number> {
     samosa: ctx.options.samosa,
   });
   if (result.bodyRendered && result.receipt) {
-    await ctx.telemetry.noteReceiptGenerated(
-      receiptTelemetryFromModels({
-        surface: "pr",
-        models: result.receipt.models,
-        outputMode: "markdown",
-        template: "none",
-        turnCount: result.receipt.turnCount,
-        toolCallCount: result.receipt.toolCallCount,
-        detailsView: false,
-      }),
-      "pr",
-    );
-    await ctx.telemetry.noteMilestone("first_pr", "pr");
+await ctx.stats.noteReceiptGenerated();
   }
-  ctx.telemetry.recordPrFlowCompleted({
-    mode: ctx.options.post ? "post" : "dry_run",
-    artifactRequested: ctx.options.artifact,
-    shareRequested: ctx.options.share,
-    contributorCount: result.contributorCount,
-    commentResult: result.commentResult,
-    artifactResult: result.artifactResult,
-    shareResult: result.shareResult,
-    handoffSectionIncluded: result.handoffSectionIncluded,
-    result: result.result,
-  });
   if (result.commentResult === "success") {
-    await ctx.telemetry.noteMilestone("first_pr_post", "pr");
   }
   if (result.artifactResult === "success") {
-    await ctx.telemetry.noteMilestone("first_artifact", "pr");
-    ctx.telemetry.recordExportGenerated({ surface: "pr", format: "html", wroteFile: true, result: "success" });
-    await ctx.telemetry.noteMilestone("first_export", "pr");
   }
   if (result.code !== 0) {
-    setExitClass(
-      ctx,
-      result.result === "invalid_args"
-        ? "invalid-arguments"
-        : result.result === "no_data"
-          ? "no-session-match"
-          : "other-controlled",
-    );
   }
   return result.code;
 }

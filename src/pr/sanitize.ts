@@ -21,7 +21,7 @@
 // `<img onerror=...>` become inert text), Markdown-link defanging (`[text](url)`
 // collapses to `text`, dropping the URL), and a length cap per field.
 //
-// Validation uses `zod` (already a dependency — see `src/telemetry/schemas.ts`
+// Validation uses `zod` (already a dependency
 // / `src/receipt/exportSchema.ts` for the same `.strict()` pattern used here)
 // rather than hand-rolled type guards: the payload's shape is deep (six levels
 // of nesting through `ContributorView`/`ModelMixEntry`/`SubagentRow`/`WasteLine`),

@@ -2,7 +2,6 @@
 // (advisory). priority 160 (above quota and every subcommand), matches the flag.
 import { evaluateBudget } from "../../budget/index.js";
 import type { CommandContext, CommandDef } from "../types.js";
-import { setExitClass } from "../exitClass.js";
 
 async function run(ctx: CommandContext): Promise<number> {
   const budget = await evaluateBudget(ctx.now());
@@ -17,7 +16,6 @@ async function run(ctx: CommandContext): Promise<number> {
     ctx.stdout.write(`${line}\n`);
   }
   if (budget.exceeded) {
-    setExitClass(ctx, "budget-exceeded");
     return 1;
   }
   return 0;

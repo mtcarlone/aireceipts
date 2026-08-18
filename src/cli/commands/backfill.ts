@@ -16,7 +16,6 @@ import { backfillToJson, renderBackfillSummary } from "../../receipt/backfill.js
 import type { BackfillReport, BackfillReportEntry } from "../../receipt/backfill.js";
 import { noSessionsMessage } from "../common/session.js";
 import type { CommandContext, CommandDef } from "../types.js";
-import { setExitClass } from "../exitClass.js";
 
 /** Injectable seams so tests exercise the full command without real agent dirs. */
 export interface BackfillDeps {
@@ -71,14 +70,12 @@ async function run(ctx: CommandContext, deps: BackfillDeps = defaultDeps): Promi
     const parsed = Date.parse(options.since);
     if (Number.isNaN(parsed)) {
       ctx.stderr.write(`invalid --since date: "${options.since}"\n`);
-      setExitClass(ctx, "invalid-arguments");
       return 1;
     }
     sinceMs = parsed;
   }
   if (options.limit !== undefined && (!Number.isInteger(options.limit) || options.limit <= 0)) {
     ctx.stderr.write("invalid --limit: expected a positive integer\n");
-    setExitClass(ctx, "invalid-arguments");
     return 1;
   }
 
@@ -130,7 +127,6 @@ async function run(ctx: CommandContext, deps: BackfillDeps = defaultDeps): Promi
     };
     emitSummary(ctx, report);
     if (options.json && plan.entries.length > 0) {
-      ctx.telemetry.recordExportGenerated({ surface: "backfill", format: "json", wroteFile: false, result: "success" });
     }
     return 0;
   }
@@ -142,8 +138,6 @@ async function run(ctx: CommandContext, deps: BackfillDeps = defaultDeps): Promi
         `aireceipts backfill manifest (index.txt starting with "${MANIFEST_MARKER}"). ` +
         `Pick an empty or new directory.\n`,
     );
-    ctx.telemetry.recordExportGenerated({ surface: "backfill", format: "text", wroteFile: false, result: "invalid_args" });
-    setExitClass(ctx, "other-controlled");
     return 1;
   }
 
@@ -187,8 +181,6 @@ async function run(ctx: CommandContext, deps: BackfillDeps = defaultDeps): Promi
     entries,
   };
   emitSummary(ctx, report);
-  ctx.telemetry.recordExportGenerated({ surface: "backfill", format: "text", wroteFile: true, result: "success" });
-  await ctx.telemetry.noteMilestone("first_export", "backfill");
   return 0;
 }
 

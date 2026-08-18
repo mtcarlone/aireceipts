@@ -1,4 +1,4 @@
-// R1/R5 budget-file loading. Mirrors `src/telemetry/notice.ts`'s
+// R1/R5 budget-file loading. Mirrors the deleted telemetry notice module's
 // `~/.aireceipts/<file>.json` convention: path resolved at call time (never
 // module load) so an override is always honored, and every failure mode
 // degrades to a typed result instead of throwing (I1).

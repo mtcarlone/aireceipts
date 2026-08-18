@@ -17,20 +17,6 @@ import { buildMiniSummary } from "../../receipt/mini.js";
 import { DEFAULT_FORMAT, parseFormat, renderSegments, SEGMENT_NAMES } from "../statuslineSegments.js";
 import { loadStatuslineFormatConfig } from "../statuslineConfig.js";
 import type { CommandContext, CommandDef } from "../types.js";
-import { setExitClass } from "../exitClass.js";
-import type { InputModeValue, ResultValue } from "../../telemetry/schemas.js";
-
-export interface StatuslineTelemetryInfo {
-  inputMode: InputModeValue;
-  payloadValid: boolean;
-  result: ResultValue;
-  /** SPEC-0062 R5 — the invocation carried an explicit `--format` (boolean, never the format string). */
-  customFormat: boolean;
-  /** SPEC-0075 R6 — boolean only; the raw `--cwd` path must never enter a telemetry payload. */
-  scoped: boolean;
-  /** SPEC-0075 R6 — boolean only; config contents must never enter a telemetry payload. */
-  configFile: boolean;
-}
 
 /**
  * R3a: read the whole of `stream`. TTY streams (interactive terminal, no pipe)
@@ -158,7 +144,6 @@ export async function runStatusline(
   write: (s: string) => void = (s) => {
     process.stdout.write(s);
   },
-  record?: (info: StatuslineTelemetryInfo) => void | Promise<void>,
   opts: RunStatuslineOptions = {},
 ): Promise<number> {
   const writeError =
@@ -167,7 +152,6 @@ export async function runStatusline(
       process.stderr.write(s);
     });
   const customFormat = opts.format !== undefined;
-  let configFile = false;
   let parsed = parseFormat(opts.format ?? DEFAULT_FORMAT);
   if (customFormat && "unknown" in parsed) {
     writeError(`unknown statusline segment "${parsed.unknown}" (valid: ${SEGMENT_NAMES.join(", ")})\n`);
@@ -191,7 +175,6 @@ export async function runStatusline(
     const loaded = await loadStatuslineFormatConfig(opts.formatConfigPath);
     if (loaded.status === "ok") {
       parsed = { segments: loaded.config.items };
-      configFile = true;
     } else if (loaded.status === "invalid") {
       writeError(`statusline.json ignored: ${loaded.reason}\n`);
     }
@@ -201,10 +184,8 @@ export async function runStatusline(
   if ("unknown" in parsed) {
     return 1;
   }
-  const scoped = requestedCwd !== undefined;
   const raw = await readStdin(stdin);
   const payload = parsePayload(raw);
-  let inputMode: InputModeValue = raw.trim() ? "stdin_payload" : "none";
   let payloadValid = false;
   let session = await loadFromStdinPayload(raw);
   if (session) {
@@ -213,13 +194,11 @@ export async function runStatusline(
     const diskSession =
       requestedCwd !== undefined ? await (opts.loadFromCwdFn ?? loadFromCwd)(requestedCwd) : await loadFromDiskFn();
     if (diskSession) {
-      inputMode = "disk_fallback";
       session = diskSession;
     }
   }
   if (!session) {
     write("aireceipts: no sessions detected\n");
-    await record?.({ inputMode, payloadValid, result: "no_data", customFormat, scoped, configFile });
     return 0;
   }
   // SPEC-0061 R3 — the one-liner covers parent + subagents (no children → zero extra transcript reads).
@@ -232,31 +211,21 @@ export async function runStatusline(
     ...(opts.quotaStatePath !== undefined ? { quotaStatePath: opts.quotaStatePath } : {}),
   });
   write(`${line}\n`);
-  await record?.({ inputMode, payloadValid, result: "success", customFormat, scoped, configFile });
   return 0;
 }
 
 async function run(ctx: CommandContext): Promise<number> {
-  const code = await runStatusline(
-    ctx.stdin,
-    loadFromDisk,
-    (s) => ctx.stdout.write(s),
-    (info) => ctx.telemetry.recordIntegrationSurfaceRendered({ integration: "statusline", ...info }),
-    { format: ctx.options.format, cwd: ctx.options.cwd, writeError: (s) => ctx.stderr.write(s) },
-  );
-  if (code !== 0) {
-    setExitClass(ctx, "invalid-arguments");
-  }
-  return code;
+  return runStatusline(ctx.stdin, loadFromDisk, (s) => ctx.stdout.write(s), {
+    format: ctx.options.format,
+    cwd: ctx.options.cwd,
+    writeError: (s) => ctx.stderr.write(s),
+  });
 }
 
 export const command: CommandDef = {
   name: "statusline",
   priority: 90,
   matches: (options) => options.positional[0] === "statusline",
-  // SPEC-0075 R6 — `--cwd` is a polling integration: keep local counters and
-  // event recording, but do not turn a 15s prompt/tmux poll into a network send.
-  shouldFlushTelemetry: (options) => options.cwd === undefined,
   run,
   help: {
     order: 180,

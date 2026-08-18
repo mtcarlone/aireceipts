@@ -64,7 +64,6 @@ export interface CliOptions {
   // Command-selecting boolean flags (consumed by the registry, not the commands):
   readonly help: boolean;
   readonly methodology: boolean;
-  readonly telemetryShow: boolean;
   readonly quota: boolean;
   readonly checkBudget: boolean;
   readonly list: boolean;
@@ -89,7 +88,6 @@ export function parseOptions(argv: string[]): CliOptions {
   let handoff = false;
   let help = false;
   let methodology = false;
-  let telemetryShow = false;
   let quota = false;
   let template: string | undefined;
   let handoffThreshold: number | undefined;
@@ -133,8 +131,6 @@ export function parseOptions(argv: string[]): CliOptions {
       list = true;
     } else if (arg === "--handoff") {
       handoff = true;
-    } else if (arg === "--telemetry-show") {
-      telemetryShow = true;
     } else if (arg === "--methodology") {
       methodology = true;
     } else if (arg === "--quota") {
@@ -288,7 +284,6 @@ export function parseOptions(argv: string[]): CliOptions {
     outDir,
     help,
     methodology,
-    telemetryShow,
     quota,
     checkBudget,
     list,

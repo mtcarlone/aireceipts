@@ -41,7 +41,6 @@ import { artifactFileName, renderPrArtifactHtml, type ArtifactSession } from "./
 import { ARTIFACT_BRANCH, artifactViewUrl, publishArtifact } from "./publish.js";
 import { buildShareLines } from "./share.js";
 import type { ReceiptModel } from "../receipt/model.js";
-import type { ResultValue, StepResultValue } from "../telemetry/schemas.js";
 import { buildPrReceiptPayload, canonicalEndedAtMs, serializePrReceipt } from "./payload.js";
 import { receiptRefSlug } from "./payloadTypes.js";
 import { pushReceiptRef, writeReceiptRef } from "./store.js";
@@ -82,6 +81,23 @@ export interface PrReceiptTelemetry {
   turnCount: number;
   toolCallCount: number;
 }
+
+/**
+ * Per-step and overall outcome of a `pr` run. SPEC-0100 — these two unions used to live in
+ * the telemetry schema; they outlived it because `src/cli/commands/pr.ts` branches on
+ * `commentResult`/`artifactResult` and the run tests assert on them. They are domain types
+ * that happened to be declared in the wrong module.
+ */
+export type StepResultValue = "success" | "failed" | "skipped";
+export type ResultValue =
+  | "success"
+  | "no_data"
+  | "invalid_args"
+  | "declined"
+  | "external_missing"
+  | "external_failed"
+  | "write_failed"
+  | "internal_error";
 
 export interface PrRunResult {
   code: number;
