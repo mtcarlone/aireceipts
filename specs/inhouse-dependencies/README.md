@@ -103,8 +103,8 @@ until you rebuild and commit 52 generated HTML files. Deleting the site deletes 
 | SPEC-0101 — benchmark client | **shipped** |
 | SPEC-0105 — external services | **shipped** |
 | SPEC-0103 — upstream links | *partial* — funding stripped; the rendering half is pending |
-| SPEC-0106 — docs truth-up | *partial* — R11 sweep and R12 routing landed; the rest is pending |
-| SPEC-0100 — telemetry | **not started** — the last big one |
+| SPEC-0106 — docs truth-up | *partial* — R1 (I4), R11 sweep, R12 routing landed; docs/telemetry.md + the rest pending |
+| SPEC-0100 — telemetry | **shipped** — the Azure pipe is gone; 3,678 lines removed |
 
 ### Upstream references still in the tree
 

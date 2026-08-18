@@ -1,7 +1,7 @@
 ---
 id: SPEC-0100
 title: Remove the outbound telemetry pipe and its subsystem
-status: draft
+status: shipped
 milestone: M-inhouse
 depends: []
 ---
@@ -105,6 +105,51 @@ permitted network call.
   documentation truth-up in one pass, after the code specs land.
 - **Preserving upstream mergeability of `src/telemetry/**`.** Accepted cost: future
   upstream merges will conflict in this area. That is the point of the fork.
+
+## Build notes (landed 2026-08-18)
+
+- **R1/R9 were too absolute.** "The only `fetch` remaining anywhere in `src/**` is none at
+  all" is wrong: `src/pr/commentApi.ts` calls `fetch` for the GitHub comment upsert behind
+  `pr --post` / `pr-check`. That is user-invoked publication of a receipt the user asked to
+  publish — the opposite of telemetry. The fence allowlists exactly that one file, by path,
+  and self-checks (an allowlisted file that stops calling `fetch` fails the test).
+- **R3 under-counted the coupling.** Beyond the named call sites, deleting the sender left a
+  layer of *vestigial state*: `promptOutcome`/`result` in the hook commands, `inputMode`,
+  `scoped`, `configFile` in statusline, `totals` in compare, plus the
+  `StatuslineTelemetryInfo` / `QuotaTelemetryInfo` structs and the `record` callback
+  parameter threaded through `runStatusline`/`runQuota`. All computed, none read. Removing
+  the sender without removing these would have left the code looking like it still reported
+  something.
+- **R2 needed a second relocation the spec did not name.** `getCliVersion` — the helper
+  behind `--version` — lived in `src/telemetry/helpers.ts` among ~15 field bucketers. Moved
+  to `src/stats/version.ts`. It is a product feature and always was.
+- **Two unions outlived the schema.** `StepResultValue` and `ResultValue` moved to
+  `src/pr/index.ts`: `src/cli/commands/pr.ts` branches on `commentResult`/`artifactResult`
+  and the run tests assert on them. Domain types declared in the wrong module. Recovered
+  verbatim from git — the first hand-written `ResultValue` was missing three members
+  (`external_missing`, `external_failed`, `write_failed`) and `tsc` caught it. Worth noting:
+  guessing at a union you deleted is exactly how a "cleanup" changes behavior.
+- **R4's test-matrix row was wrong.** `aireceipts --telemetry-show` does not exit 2; this
+  CLI silently ignores *every* unknown flag (`--definitely-not-a-flag` behaves identically).
+  The flag is removed from the parser, which is what R4 actually required. Changing the
+  unknown-flag policy would be a separate spec.
+- **R8 outcome:** two test files deleted outright, four trimmed of payload-shape cases, and
+  the `AIRECEIPTS_TELEMETRY`/`DO_NOT_TRACK` save-restore dance removed from 12 more.
+  `registry-lifecycle.test.ts` was rewritten rather than deleted — the lifecycle still
+  exists — and now also covers the v0.11.0 state-file migration (R6).
+- **AGENTS.md I4 was rewritten in the same wave** rather than deferred to SPEC-0106: it
+  licensed the pipe as "the only network call" and is the first document any agent reads.
+  Leaving it false for even one commit is the exact failure mode this milestone exists to
+  fix. I1 also claimed "zero network in the product path", so the two were redundant; I1 is
+  now scoped to determinism, I4 to locality.
+
+Verification at landing: `tsc`, `eslint --max-warnings 0`, `vitest run` (131 files /
+1,937 tests), `verify-goldens`, `hygiene`, `spec-lint` — all exit 0. **Goldens unchanged**,
+as R10 required. Net 3,678 deletions against 378 insertions.
+
+Manual end-to-end checks: `stats` renders identically from a v0.11.0 state file (counters
+preserved, `installId`/`milestones` dropped on rewrite); a first run on a fresh `$HOME`
+writes zero bytes to stderr; `DO_NOT_TRACK=1 AIRECEIPTS_TELEMETRY=on` changes nothing.
 
 ## Test matrix
 
