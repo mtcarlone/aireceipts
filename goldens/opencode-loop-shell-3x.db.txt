@@ -15,6 +15,6 @@ bash..........................≥ $0.0094  (3 calls)
 TOTAL....................................≥ $0.0094
 standard API-equivalent floor; not an invoice
 - - - - - - - - - - - - - - - - - - - - - - - - -
-                npx aireceipts-cli                
-         github.com/anandgupta42/receipts         
+       npm i -g github:mtcarlone/aireceipts       
+         github.com/mtcarlone/aireceipts          
 - - - - - - - - - - - - - - - - - - - - - - - - -

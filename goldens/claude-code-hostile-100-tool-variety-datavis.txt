@@ -116,6 +116,6 @@ same tokens on claude-haiku-4-5..........≥ $0.1801
   (50% lower observable floor)
   (arithmetic, not a prediction)
 - - - - - - - - - - - - - - - - - - - - - - - - -
-                npx aireceipts-cli                
-         github.com/anandgupta42/receipts         
+       npm i -g github:mtcarlone/aireceipts       
+         github.com/mtcarlone/aireceipts          
 - - - - - - - - - - - - - - - - - - - - - - - - -

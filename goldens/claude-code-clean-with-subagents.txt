@@ -15,6 +15,6 @@ SUBAGENTS (2)............................≥ $0.0182
 TOTAL....................................≥ $0.0397
 standard API-equivalent floor; not an invoice
 - - - - - - - - - - - - - - - - - - - - - - - - -
-                npx aireceipts-cli                
-         github.com/anandgupta42/receipts         
+       npm i -g github:mtcarlone/aireceipts       
+         github.com/mtcarlone/aireceipts          
 - - - - - - - - - - - - - - - - - - - - - - - - -

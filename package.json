@@ -15,7 +15,8 @@
     "llm",
     "developer-tools"
   ],
-  "author": "Anand Gupta (https://github.com/anandgupta42)",
+  "author": "Michael Carlone (https://github.com/mtcarlone)",
+  "_upstream": "Fork of anandgupta42/receipts (Apache-2.0). Upstream attribution is preserved in NOTICE, which this fork does not modify.",
   "license": "Apache-2.0",
   "type": "module",
   "_private_note": "SPEC-0104 R7 — this fork is not published to npm. `private` keeps an accidental `npm publish` from colliding with, or impersonating, the upstream `aireceipts-cli` package. Flip it only with a deliberate decision about the package name.",
@@ -66,10 +67,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/anandgupta42/receipts.git"
+    "url": "git+https://github.com/mtcarlone/aireceipts.git"
   },
   "homepage": "https://github.com/mtcarlone/aireceipts",
   "bugs": {
-    "url": "https://github.com/anandgupta42/receipts/issues"
+    "url": "https://github.com/mtcarlone/aireceipts/issues"
   }
 }

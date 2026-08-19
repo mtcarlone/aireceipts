@@ -79,17 +79,15 @@ keep the `AGENTS.md` finalizer because `PreToolUse` does not intercept every
 
 ### Two ways to add the CI check
 
-The check ships as two interchangeable caller files — commit whichever fits your org:
+The check ships as one caller file:
+**[`pr-check-caller.yml`](../adopt/pr-check-caller.yml)** — self-contained. It installs
+this fork from git and runs `aireceipts pr-check` inside your own workflow, with no
+reusable-workflow `uses:`, so no org Actions policy gates it and nothing outside your repo
+executes.
 
-- **[`pr-check-caller.yml`](../adopt/pr-check-caller.yml)** — self-contained,
-  npm-native: it runs `aireceipts pr-check` inside your own
-  workflow with no reusable-workflow `uses:`. *Use this one if* your org restricts
-  third-party reusable workflows, or you want a single self-contained file.
-- **[`pr-receipt-check-caller.yml`](../adopt/pr-receipt-check-caller.yml)** — the
-  reusable workflow (`uses: anandgupta42/receipts/…@latest`). *Use this one if* your
-  org allows reusable workflows and you want the check logic to track upstream
-  automatically.
+The reusable-workflow caller is gone (SPEC-0104): it pointed at upstream's repo, and the
+workflow it called now builds from its own source, so the `uses:` form cannot work.
 
-Both are notice-only by default — a build fails only if you opt into enforcement.
+It is notice-only by default — a build fails only if you opt into enforcement.
 Full setup, enforcement tiers,
 and the auto-attach hook: [docs/pr-receipts.md](../pr-receipts.md).

@@ -44,8 +44,8 @@ same tokens on claude-haiku-4-5..........≥ $0.0392
   (78% lower observable floor)
   (arithmetic, not a prediction)
 - - - - - - - - - - - - - - - - - - - - - - - - -
-                npx aireceipts-cli                
-         github.com/anandgupta42/receipts
+       npm i -g github:mtcarlone/aireceipts       
+         github.com/mtcarlone/aireceipts
 - - - - - - - - - - - - - - - - - - - - - - - - -
 ```
 
@@ -128,8 +128,8 @@ vs. prior 7 days (Jun 11 2026 → Jun 18 2026)
   Tokens Δ......................+93,700 tok (more)
   Excluded.........................0 now / 0 prior
 --------------------------------------------------
-                npx aireceipts-cli                
-         github.com/anandgupta42/receipts
+       npm i -g github:mtcarlone/aireceipts       
+         github.com/mtcarlone/aireceipts
 ```
 
 (This example pinned its dates with `--since`, which is why the header says

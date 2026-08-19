@@ -31,8 +31,8 @@ vs. prior 7 days (Jun 11 2026 → Jun 18 2026)
   Tokens Δ......................+93,700 tok (more)
   Excluded.........................0 now / 0 prior
 --------------------------------------------------
-                npx aireceipts-cli                
-         github.com/anandgupta42/receipts
+       npm i -g github:mtcarlone/aireceipts       
+         github.com/mtcarlone/aireceipts
 ```
 
 `Priced floor (5 full + 0 partial)` distinguishes complete observed pricing from

@@ -13,6 +13,6 @@ CARDHOLDER: unknown
       THANK YOU FOR VIBING WITH Claude Code       
             ||| | ||| | ||| | |||| ||             
 - - - - - - - - - - - - - - - - - - - - - - - - -
-                npx aireceipts-cli                
-         github.com/anandgupta42/receipts         
+       npm i -g github:mtcarlone/aireceipts       
+         github.com/mtcarlone/aireceipts          
 - - - - - - - - - - - - - - - - - - - - - - - - -

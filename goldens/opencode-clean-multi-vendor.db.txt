@@ -17,6 +17,6 @@ KNOWN PRICED SUBTOTAL....................≥ $0.0096
 standard API-equivalent floor; not an invoice
 partial pricing coverage; invoice total unknown
 - - - - - - - - - - - - - - - - - - - - - - - - -
-                npx aireceipts-cli                
-         github.com/anandgupta42/receipts         
+       npm i -g github:mtcarlone/aireceipts       
+         github.com/mtcarlone/aireceipts          
 - - - - - - - - - - - - - - - - - - - - - - - - -

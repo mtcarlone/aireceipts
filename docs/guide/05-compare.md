@@ -32,8 +32,8 @@ same tokens on claude-haiku-4-5..........≥ $0.0392
   (78% lower observable floor)
   (arithmetic, not a prediction)
 - - - - - - - - - - - - - - - - - - - - - - - - -
-                npx aireceipts-cli                
-         github.com/anandgupta42/receipts
+       npm i -g github:mtcarlone/aireceipts       
+         github.com/mtcarlone/aireceipts
 - - - - - - - - - - - - - - - - - - - - - - - - -
 
 === Can you fix the flaky login test in src/auth/login.test.ts? It's failing intermittently in CI. ===
@@ -54,8 +54,8 @@ standard API-equivalent floor; not an invoice
 same tokens on claude-haiku-4-5..........≥ $0.0189
   (arithmetic, not a prediction)
 - - - - - - - - - - - - - - - - - - - - - - - - -
-                npx aireceipts-cli                
-         github.com/anandgupta42/receipts
+       npm i -g github:mtcarlone/aireceipts       
+         github.com/mtcarlone/aireceipts
 - - - - - - - - - - - - - - - - - - - - - - - - -
 
 Add email format validation…'s standard-API floor is 1.9× Can you fix the flaky login test…'s (≥ $0.1767 vs ≥ $0.0945)
