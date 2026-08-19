@@ -123,13 +123,22 @@ All eight specs landed. `SPEC-0107` (`update-price`) remains deferred by design.
 in `src/`, with exactly one allowlisted caller — `src/pr/commentApi.ts`, the GitHub
 comment upsert behind `pr --post`. Red-path verified.
 
+### Decision log — closing round (2026-08-19)
+
+| Decision | Verdict |
+|---|---|
+| Per-commit cost tables | **Let them go**; recover from git if missed |
+| `docs/internal/cii-best-practices.md` | **Deleted** — same reasoning as the Scorecard job (SPEC-0105 R1) |
+| SPEC-0107 `update-price` | **Hold** until prices are refreshed by hand once — do the task before building the tool |
+| Sequencing | **Push + PR first**; the rewritten CI has never executed |
+
 ### Known consequences worth revisiting
 
 - **Per-commit cost tables (SPEC-0031) are gone.** They rendered only on the artifact
-  page, so dropping `--artifact` took them. Recoverable from git; surfacing them in the
-  PR comment instead is comment redesign, which no spec here authorizes.
-- **`docs/internal/cii-best-practices.md`** is a badge self-assessment this fork is not
-  pursuing. Retargeted, not deleted — say the word.
+  page, so dropping `--artifact` took them. *Maintainer decision 2026-08-19: let them go
+  for now* — rebuilding speculatively would mean designing a comment section against the
+  size cap for a feature nobody has asked for. Recover with
+  `git show d7df808^:src/pr/perCommit.ts` if the comment turns out to feel thin.
 - **The Azure key stays in git history**, disclosed in `SECURITY.md` rather than rewritten.
 
 ## Recommended sequencing

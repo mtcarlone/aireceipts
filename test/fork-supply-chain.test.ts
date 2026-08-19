@@ -70,12 +70,12 @@ function offenders(files: string[], pattern: RegExp): string[] {
  * `npx aireceipts-cli`, or that link a reader at upstream — no less effective at pulling
  * upstream's package, just slower, because a person has to read the line first.
  *
- * 24 when SPEC-0104 landed → 14 → 13 → 7 as each spec cleaned its batch.
+ * 24 when SPEC-0104 landed → 14 → 13 → 7 → 6 as each spec cleaned its batch.
  *
  * The 7 that remain are, as far as this fence can tell, all deliberate: README, faq.md,
  * fork.md, and 02-install.md name upstream *as* upstream (a fork that never names its
  * upstream is less honest, not cleaner, and Apache-2.0 attribution is an obligation
- * besides); pr-receipts.md and cii-best-practices.md carry one historical note each.
+ * besides); pr-receipts.md carries one historical note.
  * The target is zero COUPLINGS, not zero MENTIONS — which is why tier 1 is a hard fence
  * over code and this tier is only a ceiling.
  *
@@ -90,7 +90,7 @@ const INSTRUCTION_SCOPE_FILES = ["README.md", "CONTRIBUTING.md"];
 const HISTORICAL = [/^docs\/releases\//, /^docs\/spikes\//, /^docs\/internal\/research\//, /^docs\/CHANGELOG\.md$/];
 
 /** Ceiling, not a target. Lower it when a spec cleans a batch; never raise it. */
-const MAX_INSTRUCTION_FILES = 7;
+const MAX_INSTRUCTION_FILES = 6;
 
 describe("SPEC-0104 R8 — fork supply-chain fence", () => {
   const executable = GUARDED_DIRS.flatMap(walk);
