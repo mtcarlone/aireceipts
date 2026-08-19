@@ -143,7 +143,7 @@ chmod +x .git/hooks/pre-push
 On every branch push the hook tries to attach: when a local session matches the
 checked-out branch it writes `refs/aireceipts/<slug>` and pushes that ref to
 `origin`, and the committed
-[PR check workflow](https://github.com/anandgupta42/receipts/blob/main/docs/adopt/pr-check-caller.yml)
+[PR check workflow](https://github.com/mtcarlone/aireceipts/blob/main/docs/adopt/pr-check-caller.yml)
 renders and posts the receipt comment on the PR with no further step. When no
 session matches (or anything else goes wrong) it does nothing, silently — the
 push always proceeds either way. Honest scope: receipts are generated locally,
@@ -196,8 +196,9 @@ who viewed which receipt.
 Put one of these callers under `.github/workflows/`.
 
 **Recommended — self-contained, npm-native**
-([`adopt/pr-check-caller.yml`](https://github.com/anandgupta42/receipts/blob/main/docs/adopt/pr-check-caller.yml)). Use this when your org restricts third-party reusable workflows, or when you
-prefer a self-contained job. Commit it as `.github/workflows/aireceipts.yml`:
+([`adopt/pr-check-caller.yml`](https://github.com/mtcarlone/aireceipts/blob/main/docs/adopt/pr-check-caller.yml)). Use this when you
+prefer a self-contained job. Commit it as `.github/workflows/aireceipts.yml` (or
+`pr-receipt-check.yml` — the filename is yours):
 
 ```yaml
 name: aireceipts
@@ -212,6 +213,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
+      - run: npm install -g github:mtcarlone/aireceipts
       - run: aireceipts pr-check
         continue-on-error: ${{ vars.AIRECEIPTS_REQUIRE_PR_RECEIPT != 'true' || github.event.pull_request.head.repo.full_name != github.repository }}
         env:
@@ -219,21 +221,10 @@ jobs:
           AIRECEIPTS_REQUIRE_PR_RECEIPT: ${{ vars.AIRECEIPTS_REQUIRE_PR_RECEIPT }}
 ```
 
-**Reusable workflow**
-([`adopt/pr-receipt-check-caller.yml`](https://github.com/anandgupta42/receipts/blob/main/docs/adopt/pr-receipt-check-caller.yml)). Use this when your org allows third-party reusable workflows and you want the
-check logic to track upstream via `@latest`. Commit it as
-`.github/workflows/pr-receipt-check.yml`:
-
-```yaml
-name: pr-receipt-check
-on: [pull_request]
-permissions:
-  contents: read
-  pull-requests: write
-jobs:
-  check:
-    uses: anandgupta42/receipts/.github/workflows/pr-receipt-check.yml@latest
-```
+> The reusable-workflow caller (`uses: anandgupta42/receipts/…@latest`) is gone. It ran
+> upstream's workflow against your PRs, and that workflow now builds the renderer from its
+> own repo's source, so the `uses:` form cannot work here (SPEC-0104). The self-contained
+> caller above is the only one.
 
 ### Step 2 — Commit the local producer hooks
 
@@ -241,7 +232,7 @@ Add the hook for each coding agent the repo uses.
 
 #### Claude Code
 
-Commit `.claude/settings.json` ([template](https://github.com/anandgupta42/receipts/blob/main/docs/adopt/claude-settings.json)):
+Commit `.claude/settings.json` ([template](https://github.com/mtcarlone/aireceipts/blob/main/docs/adopt/claude-settings.json)):
 The `|| true` matters: the CLI itself exits 0 on every path, but if `npx` cannot even
 fetch or start it (registry outage, cold cache timeout), the hook must still succeed —
 a receipt is never worth blocking a push.
@@ -267,7 +258,7 @@ a receipt is never worth blocking a push.
 
 #### Codex
 
-Commit `.codex/hooks.json` ([template](https://github.com/anandgupta42/receipts/blob/main/docs/adopt/codex-hooks.json)) with the same command:
+Commit `.codex/hooks.json` ([template](https://github.com/mtcarlone/aireceipts/blob/main/docs/adopt/codex-hooks.json)) with the same command:
 
 ```json
 {

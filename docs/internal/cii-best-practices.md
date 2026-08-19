@@ -1,21 +1,21 @@
 # OpenSSF Best Practices badge — answer sheet
 
 Register the project at **https://bestpractices.dev** ("Get Your Badge Now",
-sign in with GitHub, add `https://github.com/anandgupta42/receipts`). Then work
+sign in with GitHub, add `https://github.com/mtcarlone/aireceipts`). Then work
 through the **passing** questionnaire. Below is every passing-level criterion
 that needs a specific answer, the answer to select, and the evidence URL to paste
 into its justification box. Once the badge is earned, OpenSSF Scorecard's
 `CII-Best-Practices` check flips from 0 to a high score on its next scan.
 
 Base evidence URLs (reuse throughout):
-- Repo: `https://github.com/anandgupta42/receipts`
-- README: `https://github.com/anandgupta42/receipts/blob/main/README.md`
-- CONTRIBUTING: `https://github.com/anandgupta42/receipts/blob/main/CONTRIBUTING.md`
-- SECURITY: `https://github.com/anandgupta42/receipts/blob/main/SECURITY.md`
-- LICENSE: `https://github.com/anandgupta42/receipts/blob/main/LICENSE`
-- CHANGELOG: `https://github.com/anandgupta42/receipts/blob/main/docs/CHANGELOG.md`
-- CI workflows: `https://github.com/anandgupta42/receipts/tree/main/.github/workflows`
-- Docs site: `https://anandgupta42.github.io/receipts/` (adjust if different)
+- Repo: `https://github.com/mtcarlone/aireceipts`
+- README: `https://github.com/mtcarlone/aireceipts/blob/main/README.md`
+- CONTRIBUTING: `https://github.com/mtcarlone/aireceipts/blob/main/CONTRIBUTING.md`
+- SECURITY: `https://github.com/mtcarlone/aireceipts/blob/main/SECURITY.md`
+- LICENSE: `https://github.com/mtcarlone/aireceipts/blob/main/LICENSE`
+- CHANGELOG: `https://github.com/mtcarlone/aireceipts/blob/main/docs/CHANGELOG.md`
+- CI workflows: `https://github.com/mtcarlone/aireceipts/tree/main/.github/workflows`
+- Docs site: none — `docs/` in the repo is the documentation (SPEC-0102)
 
 ## Basics
 
@@ -42,7 +42,7 @@ Base evidence URLs (reuse throughout):
 | `repo_distributed` | Met | Git is distributed. |
 | `version_unique` | Met | SemVer, one version per release — CHANGELOG URL + `package.json`. |
 | `version_semver` | Met | SemVer. |
-| `version_tags` | Met | Annotated `vX.Y.Z` tags minted by the publish workflow — `https://github.com/anandgupta42/receipts/tags`. |
+| `version_tags` | Met | Annotated `vX.Y.Z` tags minted by the publish workflow — `https://github.com/mtcarlone/aireceipts/tags`. |
 | `release_notes` | Met | Per-version notes in CHANGELOG + GitHub Releases — CHANGELOG URL. |
 | `release_notes_vulns` | Met | Security-relevant fixes are called out in the changelog entries — CHANGELOG URL. |
 
@@ -109,3 +109,8 @@ Base evidence URLs (reuse throughout):
 - **Crypto criteria:** answer **N/A** (not "Unmet"). This is a local, offline
   cost-reporting CLI with no cryptographic functionality; N/A is the correct and
   accepted answer and does not cost points.
+
+> Note (SPEC-0106): this is a self-assessment for a public-project badge. This fork is
+> not pursuing it — the OpenSSF Scorecard job was removed for the same reason (SPEC-0105
+> R1). Kept as a checklist of practices worth holding to; delete it if that stops being
+> useful.

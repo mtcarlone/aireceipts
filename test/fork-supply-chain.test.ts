@@ -37,7 +37,7 @@ const DEFERRED: Record<string, string> = {
   // .github/workflows/scorecard.yml (SPEC-0105); .github/FUNDING.yml (SPEC-0103 R4);
   // scripts/preflight-release.mjs (SPEC-0103 R7); .github/SUPPORT.md,
   // .github/ISSUE_TEMPLATE/config.yml (SPEC-0106 R12).
-  ".github/CODE_OF_CONDUCT.md": "SPEC-0106 R4 — names the upstream maintainer as conduct contact",
+  // ".github/CODE_OF_CONDUCT.md" was the last entry, cleared by SPEC-0106 R4.
 };
 
 function walk(dir: string): string[] {
@@ -70,10 +70,14 @@ function offenders(files: string[], pattern: RegExp): string[] {
  * `npx aireceipts-cli`, or that link a reader at upstream — no less effective at pulling
  * upstream's package, just slower, because a person has to read the line first.
  *
- * 24 when SPEC-0104 landed; 14 after the SPEC-0106 R11 sweep; 13 once SPEC-0105 deleted
- * the scorecard workflow. What remains is rendered
- * receipt samples pinned byte-identical to goldens (they change in SPEC-0103), references
- * that name upstream *as* upstream and should survive, and files other specs delete whole.
+ * 24 when SPEC-0104 landed → 14 → 13 → 7 as each spec cleaned its batch.
+ *
+ * The 7 that remain are, as far as this fence can tell, all deliberate: README, faq.md,
+ * fork.md, and 02-install.md name upstream *as* upstream (a fork that never names its
+ * upstream is less honest, not cleaner, and Apache-2.0 attribution is an obligation
+ * besides); pr-receipts.md and cii-best-practices.md carry one historical note each.
+ * The target is zero COUPLINGS, not zero MENTIONS — which is why tier 1 is a hard fence
+ * over code and this tier is only a ceiling.
  *
  * A per-file allowlist would rot. A ceiling cannot: it fails when the number grows, and
  * every spec that cleans a batch lowers it. When it reaches 0, delete this block and fold
@@ -86,7 +90,7 @@ const INSTRUCTION_SCOPE_FILES = ["README.md", "CONTRIBUTING.md"];
 const HISTORICAL = [/^docs\/releases\//, /^docs\/spikes\//, /^docs\/internal\/research\//, /^docs\/CHANGELOG\.md$/];
 
 /** Ceiling, not a target. Lower it when a spec cleans a batch; never raise it. */
-const MAX_INSTRUCTION_FILES = 13;
+const MAX_INSTRUCTION_FILES = 7;
 
 describe("SPEC-0104 R8 — fork supply-chain fence", () => {
   const executable = GUARDED_DIRS.flatMap(walk);
