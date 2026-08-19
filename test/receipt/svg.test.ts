@@ -12,7 +12,6 @@ import type { TokenUsage } from "../../src/parse/types.js";
 import { renderReceiptLines } from "../../src/receipt/render.js";
 import { renderReceiptSvg, renderCompareSvg, rowGeometry, THEMES } from "../../src/receipt/svg.js";
 import { buildReceiptView } from "../../src/receipt/present.js";
-import { samosaGlyphMarkup } from "../../src/receipt/samosa-glyph.js";
 import type { ThemeName } from "../../src/receipt/svg.js";
 
 const PRICED = { source: "claude-code", path: "test/fixtures/claude-code/clean-multi-tool-2-models.jsonl" };
@@ -295,36 +294,10 @@ describe("R4 — field-set parity between the terminal and SVG renderers", () =>
   });
 });
 
-describe("renderReceiptSvg — no samosa glyph on the receipt card (SPEC-0055)", () => {
-  // The glyph's signature anchor — the module's first path, derived rather
-  // than hardcoded so the SPEC-0079 R5 redesign (or any future one) can't
-  // leave this negative test asserting against a glyph that no longer ships.
-  const GLYPH_ANCHOR = `d="${/<path d="([^"]+)"/.exec(samosaGlyphMarkup())![1]}`;
+// SPEC-0055 asserted the receipt card draws no samosa glyph, pinned against
+// samosa-glyph.ts. SPEC-0103 R4 deleted the glyph module and every tip surface, so the
+// property is now structural: there is no glyph anywhere to leak onto the card.
 
-  it("no template's SVG carries the glyph path, in either theme", async () => {
-    const model = await modelFor(PRICED.source, PRICED.path);
-    for (const template of ["classic", "grocery", "datavis"] as const) {
-      for (const theme of ["light", "dark"] as ThemeName[]) {
-        expect(renderReceiptSvg(model, { theme, template })).not.toContain(GLYPH_ANCHOR);
-      }
-    }
-  });
-
-  it("never emits a raw 🥟 or 🔺 codepoint in any template's SVG bytes", async () => {
-    const model = await modelFor(PRICED.source, PRICED.path);
-    for (const template of ["classic", "grocery", "datavis"] as const) {
-      const svg = renderReceiptSvg(model, { template });
-      expect(svg).not.toContain("🥟");
-      expect(svg).not.toContain("🔺");
-    }
-  });
-});
-
-// SPEC-0034 R2 pinned the inlined samosa glyph in site/samosa.html, site/view.html,
-// and scripts/build-docs-site.mjs byte-identical to samosa-glyph.ts, because those static
-// surfaces could not import the TS module. SPEC-0102 deleted all three with the website,
-// so there is nothing left to drift: src/receipt/samosa-glyph.ts is now the only copy.
-// The glyph itself is removed by SPEC-0103 R4, which moves goldens.
 
 function metaLinesOf(model: ReceiptModel): string[] {
   const meta = buildReceiptView(model).blocks.find((b) => b.kind === "meta");

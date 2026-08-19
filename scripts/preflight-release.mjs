@@ -78,8 +78,8 @@ export function checkManifest(pkg, lock) {
   }
   // Exact host/owner/repo — a wrong host or owner must NOT pass on a suffix.
   const repoPath = (pkg.repository?.url ?? "").replace(/^git\+/, "").replace(/^https?:\/\//, "").replace(/\.git$/, "");
-  if (repoPath !== "github.com/anandgupta42/receipts") {
-    v.push(`repository.url must be github.com/anandgupta42/receipts (provenance + publish-workflow assertion), got "${pkg.repository?.url}"`);
+  if (repoPath !== "github.com/mtcarlone/aireceipts") {
+    v.push(`repository.url must be github.com/mtcarlone/aireceipts, got "${pkg.repository?.url}"`);
   }
   if (!pkg.homepage) v.push(`homepage missing (npm page + provenance)`);
   if (!pkg.bugs?.url) v.push(`bugs.url missing`);

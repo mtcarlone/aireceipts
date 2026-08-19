@@ -12,7 +12,7 @@ import {
   SANITIZED_FIELD_CAP,
 } from "../../src/pr/sanitize.js";
 import { PR_RECEIPT_SCHEMA_VERSION, type PrReceiptPayload } from "../../src/pr/payloadTypes.js";
-import { buildPrReceiptPayload, serializePrReceipt } from "../../src/pr/payload.js";
+import { serializePrReceipt } from "../../src/pr/payload.js";
 import { renderPrBody } from "../../src/pr/body.js";
 import type { StuckLoopWasteLine, TrivialSpansWasteLine } from "../../src/receipt/model.js";
 
@@ -66,7 +66,6 @@ describe("deserializePrReceipt", () => {
           sessionCount: 1,
           turnCount: 4,
         },
-        artifactLink: { fileName: "receipt.png", url: "https://example.com/receipt.png" },
       },
     });
     const result = deserializePrReceipt(JSON.stringify(payload));
@@ -76,36 +75,7 @@ describe("deserializePrReceipt", () => {
     }
   });
 
-  it("SPEC-0070 R4 — extras.samosa round-trips through the strict schema; an omitting v1 ref still validates (no bump → off)", () => {
-    // The opt-in flag survives serialize → deserialize, so a `--samosa` ref
-    // re-renders the tip link CI-side rather than silently dropping it.
-    const withFlag = deserializePrReceipt(JSON.stringify(basePayload({ extras: { samosa: true } })));
-    expect(withFlag.ok).toBe(true);
-    if (withFlag.ok) {
-      expect(withFlag.payload.extras.samosa).toBe(true);
-    }
-    // A payload written before the field existed (extras: {}) is NOT rejected —
-    // the additive optional field needs no schemaVersion bump — and reads as off.
-    const without = deserializePrReceipt(JSON.stringify(basePayload()));
-    expect(without.ok).toBe(true);
-    if (without.ok) {
-      expect(without.payload.extras.samosa).toBeUndefined();
-    }
-  });
 
-  it("SPEC-0070 R4 — the serialized payload OMITS samosa when off (no new key vs a pre-feature ref) and carries `true` when on", () => {
-    const body = { contributors: [], excludedCount: 0 };
-    // Off — the producer path sets samosa: undefined, which serialization drops.
-    const offJson = serializePrReceipt(buildPrReceiptPayload(body, { samosa: undefined }));
-    expect(offJson).not.toContain("samosa");
-    // A pre-feature ref (extras: {}) serializes identically — no forward-compat break.
-    expect(offJson).toBe(serializePrReceipt(buildPrReceiptPayload(body, {})));
-    // On — the field is present and re-round-trips.
-    const onJson = serializePrReceipt(buildPrReceiptPayload(body, { samosa: true }));
-    expect(onJson).toContain("\"samosa\":true");
-    const back = deserializePrReceipt(onJson);
-    expect(back.ok && back.payload.extras.samosa).toBe(true);
-  });
 
   it("round-trips partial-price contributor and subagent tokens through the strict ref schema", () => {
     const unpricedContributor = { ...emptyTokens(), input: 125, total: 125 };
@@ -315,30 +285,7 @@ describe("sanitizePrReceiptPayload", () => {
     expect(trivialSpans.cheaperModel).not.toContain("javascript:");
   });
 
-  it("drops the artifact link entirely when its url is not https (a link target can't be text-escaped)", () => {
-    const payload = basePayload({
-      extras: { artifactLink: { fileName: "pr-1.html", url: "javascript:alert(1)" } },
-    });
-    const sanitized = sanitizePrReceiptPayload(payload);
-    expect(sanitized.extras.artifactLink).toBeUndefined();
-  });
 
-  it("keeps a safe https artifact link and escapes a link-breakout in its fileName", () => {
-    const payload = basePayload({
-      extras: {
-        artifactLink: {
-          fileName: "x](https://evil.example) [ok",
-          url: "https://anandgupta42.github.io/receipts/view.html?x=1",
-        },
-      },
-    });
-    const sanitized = sanitizePrReceiptPayload(payload);
-    expect(sanitized.extras.artifactLink).toBeDefined();
-    expect(sanitized.extras.artifactLink!.url).toBe("https://anandgupta42.github.io/receipts/view.html?x=1");
-    // the fileName's brackets are escaped, so it can't close the link text and inject its own link
-    expect(sanitized.extras.artifactLink!.fileName).toContain("\\]");
-    expect(sanitized.extras.artifactLink!.fileName).toContain("\\[");
-  });
 
   it("length-caps an oversized field", () => {
     const payload = basePayload({
@@ -403,13 +350,6 @@ describe("sanitized payload renders safely through renderPrBody", () => {
     expect(rendered).not.toContain("full receipt:");
   });
 
-  it("keeps a safe https artifact link in the rendered comment", () => {
-    const url = "https://anandgupta42.github.io/receipts/view.html?x=1";
-    const payload = basePayload({ extras: { artifactLink: { fileName: "pr.html", url } } });
-    const rendered = renderPrBody(payload.bodyInput, sanitizePrReceiptPayload(payload).extras);
-    expect(rendered).toContain("full receipt:");
-    expect(rendered).toContain(url);
-  });
 
   it("defangs a reference-style link definition in a live-markdown field", () => {
     const payload = basePayload({
@@ -423,12 +363,6 @@ describe("sanitized payload renders safely through renderPrBody", () => {
 });
 
 describe("SPEC-0066 sanitizer — link-target + autolink hardening (Codex)", () => {
-  it("drops an artifactLink whose url tries to break out of the link target", () => {
-    const payload = basePayload({
-      extras: { artifactLink: { fileName: "p.html", url: "https://ok.example)![x](https://evil.example/pixel" } },
-    });
-    expect(sanitizePrReceiptPayload(payload).extras.artifactLink).toBeUndefined();
-  });
 
   it("defangs a bare autolink URL in a live-markdown field", () => {
     const payload = basePayload({

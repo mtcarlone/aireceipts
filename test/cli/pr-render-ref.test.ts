@@ -45,12 +45,10 @@ describe("SPEC-0066 pr-render-ref", () => {
     const payload = JSON.stringify({
       schemaVersion: PR_RECEIPT_SCHEMA_VERSION,
       bodyInput: { contributors: [], excludedCount: 0 },
-      extras: { artifactLink: { fileName: "pr.html", url: "https://anandgupta42.github.io/receipts/view.html" } },
+      extras: {},
     });
-    const { ctx, out } = fakeContext(["pr-render-ref"], stdinStub(payload));
+    const { ctx } = fakeContext(["pr-render-ref"], stdinStub(payload));
     expect(await command.run(ctx)).toBe(0);
-    expect(out()).toContain("full receipt:");
-    expect(out()).toContain("https://anandgupta42.github.io/receipts/view.html");
   });
 
   it("rejects an invalid payload: exit 1, nothing on stdout, reason on stderr", async () => {
@@ -64,7 +62,7 @@ describe("SPEC-0066 pr-render-ref", () => {
     const hostile = JSON.stringify({
       schemaVersion: PR_RECEIPT_SCHEMA_VERSION,
       bodyInput: { contributors: [], excludedCount: 0 },
-      extras: { artifactLink: { fileName: "p.html", url: "javascript:alert(1)" } },
+      extras: {},
     });
     const { ctx, out } = fakeContext(["pr-render-ref"], stdinStub(hostile));
     expect(await command.run(ctx)).toBe(0);

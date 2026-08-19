@@ -18,28 +18,21 @@ import { HELPER_FULL_LABEL } from "./body.js";
 import { branchCommits, currentBranchName, currentWorktreeRoot, defaultRunner, worktreeRoots, type CommandRunner } from "./git.js";
 import { isBranchCandidate, overlapsBranchWindow, selectExplicitSession } from "./select.js";
 import { computeSlice } from "./slice.js";
-import { anchorEvents } from "./slice.js";
-import { buildPerCommitRows, renderPerCommitLines, segmentSlice } from "./perCommit.js";
 import { deriveRole, selectContributors, type PoolCandidate, type RawContributor } from "./contributors.js";
 import { promoteOrphanSidechains } from "./promote.js";
 import { rollupChildren, type RollupWindow, type SubagentRow } from "./rollup.js";
 import { nestedCandidates } from "./nested.js";
 import { discoverChildFiles, isChildPath } from "../parse/children.js";
 import {
-  buildHandoffSlip,
   renderPrBodyDetailed,
   subagentDetailsTable,
   type ContributorView,
   type HandoffSectionData,
-  type HandoffSlipView,
   type PrBodyExtras,
   type PrBodyInput,
 } from "./body.js";
 import { summarizeConfidence, type ConfidenceEvent } from "./confidence.js";
-import { repoVisibility, resolvePr, upsertPrComment } from "./comment.js";
-import { artifactFileName, renderPrArtifactHtml, type ArtifactSession } from "./html.js";
-import { ARTIFACT_BRANCH, artifactViewUrl, publishArtifact } from "./publish.js";
-import { buildShareLines } from "./share.js";
+import { upsertPrComment } from "./comment.js";
 import type { ReceiptModel } from "../receipt/model.js";
 import { buildPrReceiptPayload, canonicalEndedAtMs, serializePrReceipt } from "./payload.js";
 import { receiptRefSlug } from "./payloadTypes.js";
@@ -51,18 +44,12 @@ export interface PrOptions {
   session?: string;
   /** Issue #234: two or more explicit selectors append to the conservative auto-selected set. */
   sessions?: readonly string[];
-  /** SPEC-0027: publish the HTML receipt artifact and link it (requires --post). */
-  artifact?: boolean;
   /** SPEC-0026 R5: include the collapsed full-receipts section (default true; `--no-details` clears it). */
   details?: boolean;
-  /** SPEC-0035 R5: print ready-to-paste share intent URLs to stderr (requires --artifact). */
-  share?: boolean;
   /** SPEC-0065 R1: where the receipt is persisted. Precedence: flag > `AIRECEIPTS_STORE` env > default `"comment"`. */
   store?: "comment" | "ref";
   /** SPEC-0065 R2: after a successful `store=ref` write, also push the ref to `origin`. Best-effort — never fails the command. */
   pushRef?: boolean;
-  /** SPEC-0070 R1: opt the `buy me a samosa` tip link back onto the comment + artifact (off by default). */
-  samosa?: boolean;
 }
 
 export interface PrDeps {
@@ -105,8 +92,6 @@ export interface PrRunResult {
   contributorCount: number;
   receipt?: PrReceiptTelemetry;
   commentResult: StepResultValue;
-  artifactResult: StepResultValue;
-  shareResult: StepResultValue;
   /** SPEC-0059 R8 — the rendered body carried the handoff section (the kill criterion's observable denominator). */
   handoffSectionIncluded: boolean;
   result: ResultValue;
@@ -136,9 +121,7 @@ function prResult(input: Partial<PrRunResult> & { code: number; result: ResultVa
     bodyRendered: false,
     contributorCount: 0,
     commentResult: "skipped",
-    artifactResult: "skipped",
     handoffSectionIncluded: false,
-    shareResult: "skipped",
     ...input,
   };
 }
@@ -393,36 +376,6 @@ async function buildContributorView(raw: RawContributor, deps: PrDeps, excludedC
   return { view, model };
 }
 
-/**
- * SPEC-0027 R2/R3: build the artifact from the retained models and push it to
- * the base repo's artifact branch. Returns the confirmed link, or `null` with
- * the failure already written to stderr — the caller renders the one final
- * body either way (a link never outruns its artifact, kill criterion c).
- */
-function publishAndLink(
-  bodyInput: PrBodyInput,
-  sessions: ArtifactSession[],
-  deps: PrDeps,
-  extras?: { notAttributable?: string[]; perCommitJson?: string; handoff?: HandoffSlipView; samosa?: boolean },
-): { fileName: string; url: string; ownerRepo: string } | null {
-  const pr = resolvePr(deps.runGh);
-  if (!pr.ok) {
-    deps.err(`artifact skipped: ${pr.error}`);
-    return null;
-  }
-  const fileName = artifactFileName(pr.prNumber);
-  const content = renderPrArtifactHtml({ prNumber: pr.prNumber, body: bodyInput, sessions, ...extras });
-  const repoUrl = `https://github.com/${pr.ownerRepo}.git`;
-  // R4: the exact publish target, inspectable before anything is pushed.
-  deps.err(`publishing ${fileName} to ${ARTIFACT_BRANCH} on ${repoUrl}`);
-  const outcome = publishArtifact({ repoUrl, fileName, content, prNumber: pr.prNumber, run: deps.runGit });
-  if (!outcome.ok) {
-    deps.err(outcome.error);
-    return null;
-  }
-  return { fileName, url: artifactViewUrl(pr.ownerRepo, fileName), ownerRepo: pr.ownerRepo };
-}
-
 /** Last `-`-segment, first 8 chars: `df374859-…-a613ae74b101` → `a613ae74`; codex rollout ids → hash tail. */
 function shortSessionId(id: string): string {
   if (id.length <= 14) {
@@ -430,37 +383,6 @@ function shortSessionId(id: string): string {
   }
   const seg = id.split("-").pop() ?? id;
   return seg.length >= 8 ? seg.slice(0, 8) : id.slice(0, 12);
-}
-
-/** Everything after the role: id · slice/commits · turns · duration · tokens · cached (round 3 phrasing). */
-function detailStats(view: ContributorView, model: ReceiptModel): string[] {
-  const parts = [shortSessionId(view.sessionId)];
-  parts.push(
-    view.basis === "helper"
-      ? HELPER_FULL_LABEL
-      : view.slice.kind === "slice"
-        ? `turns ${view.slice.startTurn + 1}–${view.slice.endTurn + 1} of ${view.slice.turnCount}`
-        : (view.slice.label ?? "entire session"),
-  );
-  const turns = view.slice.kind === "slice" ? view.slice.endTurn - view.slice.startTurn + 1 : view.slice.turnCount;
-  if (turns > 0) {
-    parts.push(`${turns} turn${turns === 1 ? "" : "s"}`);
-  }
-  if (model.durationMs !== undefined) {
-    parts.push(compactDuration(formatDuration(model.durationMs)));
-  }
-  const t = model.totalTokens;
-  parts.push(`${formatShortTokens(t.input)} in / ${formatShortTokens(t.output)} out`);
-  const pct = cacheServedPct(t);
-  if (pct !== undefined) {
-    parts.push(`${pct}% cached`);
-  }
-  return parts;
-}
-
-/** Plain stat line for the artifact page (no markdown). */
-function detailLabel(view: ContributorView, model: ReceiptModel): string {
-  return [view.role, ...detailStats(view, model)].join(" · ");
 }
 
 /** Ledger-table row for the details section: [session, id, scope, turns, time, tokens, cached]. */
@@ -505,16 +427,6 @@ function countedToolCalls(raw: RawContributor): number {
 
 /** `aireceipts pr [--post] [--session <id>] [--artifact]`. Returns structured telemetry-safe outcome facts. */
 export async function runPrDetailed(opts: PrOptions, deps: PrDeps = defaultPrDeps()): Promise<PrRunResult> {
-  // R4 (SPEC-0027): the artifact exists to be linked — reject before rendering.
-  if (opts.artifact && !opts.post) {
-    deps.err("--artifact requires --post");
-    return prResult({ code: 1, result: "invalid_args" });
-  }
-  // SPEC-0035 R5: the share hint targets the artifact link — same shape as the guard above.
-  if (opts.share && !opts.artifact) {
-    deps.err("--share requires --artifact");
-    return prResult({ code: 1, result: "invalid_args" });
-  }
 
   // Branch SHAs + commit dates: SHAs anchor/slice (R1/R1e), commit dates filter candidates (R1d).
   const branchInfo = branchCommits(deps.runGit, deps.cwd);
@@ -630,47 +542,6 @@ export async function runPrDetailed(opts: PrOptions, deps: PrDeps = defaultPrDep
     turnCount: receipt.turnCount,
   };
 
-  // SPEC-0027 R3: push the artifact BEFORE rendering the one final body, so
-  // the printed and posted bodies are identical and the link only renders
-  // after a confirmed push. A failed publish still posts (additive-only).
-  let artifactFailed = false;
-  let link: { fileName: string; url: string; ownerRepo: string } | null = null;
-  let artifactResult: StepResultValue = "skipped";
-  if (opts.artifact) {
-    // SPEC-0031 R3a — per-commit tables for sliced sessions; everything else
-    // (helpers, full fallbacks) lands in the labeled bucket. The slicer's own
-    // refusal to cut a session is honored here: no table where no slice.
-    const sessions: ArtifactSession[] = [];
-    const islandData: { session: string; rows: unknown[] }[] = [];
-    const notAttributable: string[] = [];
-    for (const e of fenceOrdered) {
-      const label = detailLabel(e.view, e.model);
-      const segments = segmentSlice(
-        e.raw.slice,
-        anchorEvents(e.raw.session.turns, branchInfo.shas, e.raw.anchorAliases),
-        branchInfo,
-      );
-      if (segments.length === 0) {
-        notAttributable.push(label);
-        sessions.push({ label, model: e.model });
-        continue;
-      }
-      const rows = await buildPerCommitRows(e.raw.session, segments);
-      islandData.push({ session: e.view.sessionId, rows });
-      sessions.push({ label, model: e.model, perCommitLines: renderPerCommitLines(rows) });
-    }
-    link = publishAndLink(bodyInput, sessions, deps, {
-      notAttributable: notAttributable.length === fenceOrdered.length ? notAttributable : notAttributable.length > 0 ? notAttributable : undefined,
-      perCommitJson: islandData.length > 0 ? JSON.stringify(islandData) : undefined,
-      // SPEC-0059 R6 — same slip, same builder; the artifact always carries its
-      // full receipts, so its handoff section ignores --no-details too.
-      handoff: buildHandoffSlip(handoffData, bodyInput) ?? undefined,
-      // SPEC-0070 R3 — opt-in footer tip link, off by default.
-      samosa: opts.samosa === true,
-    });
-    artifactFailed = link === null;
-    artifactResult = link === null ? "failed" : "success";
-  }
   // SPEC-0026 R5 (round 2) — per-session full receipts, collapsed, unless
   // --no-details. The label is the stat line: everything the fence dropped
   // (id, slice reason) plus the session's anatomy, in one place.
@@ -687,19 +558,8 @@ export async function runPrDetailed(opts: PrOptions, deps: PrDeps = defaultPrDep
   // section and shares its --no-details gate; R8's boolean is the assembler's
   // own decision, not a scan of the body.
   const extras: PrBodyExtras = {
-    // Project to the declared `{ fileName, url }` — `link` also carries a runtime
-    // `ownerRepo` (used for the share-hint check below, not by the renderer). Storing it
-    // in the payload would smuggle an unknown field past `PrBodyExtras.artifactLink` that
-    // SPEC-0066's strict CI validator rejects (Codex review).
-    artifactLink: link ? { fileName: link.fileName, url: link.url } : undefined,
     details,
     handoff: opts.details === false ? undefined : handoffData,
-    // SPEC-0070 R2/R4 — opt-in comment tip link. OMITTED (undefined, like
-    // artifactLink/handoff above) when off, never `false`: a default store=ref
-    // payload then carries no new key, stays byte-identical to a pre-feature ref,
-    // and is accepted by an older strict consumer (Codex work review). Only a
-    // `--samosa` ref grows the field, and it re-renders the link CI-side.
-    samosa: opts.samosa === true ? true : undefined,
   };
   const { body, handoffSectionIncluded } = renderPrBodyDetailed(bodyInput, extras);
 
@@ -746,7 +606,6 @@ export async function runPrDetailed(opts: PrOptions, deps: PrDeps = defaultPrDep
       bodyRendered: true,
       contributorCount: entries.length,
       receipt,
-      artifactResult,
       handoffSectionIncluded,
       result: "success",
     });
@@ -761,7 +620,6 @@ export async function runPrDetailed(opts: PrOptions, deps: PrDeps = defaultPrDep
       contributorCount: entries.length,
       receipt,
       commentResult: "failed",
-      artifactResult,
       handoffSectionIncluded,
       result: comment.missing ? "external_missing" : "external_failed",
     });
@@ -770,43 +628,14 @@ export async function runPrDetailed(opts: PrOptions, deps: PrDeps = defaultPrDep
   // SPEC-0035 R5: only after BOTH the push (link !== null) AND the upsert
   // (result.ok, just confirmed above) succeed — never advertise a receipt
   // whose comment failed to post. Text only; no network from this branch.
-  // S5 (Codex finding 3): the artifact and the comment each resolved the PR
-  // independently — the hint prints only when both landed on the SAME PR, so
-  // a mid-command `gh pr view` flip can never share pr-N.html for PR M.
-  // Maintainer review (PR #87): a private repo's artifact 404s for every
-  // reader — the viewer chrome already refuses share on a failed load, and
-  // the CLI hint must not hand out intent URLs the viewer will reject.
-  // Tightened per that review's Codex round: intent URLs print only on a
-  // POSITIVE public answer (one gh call, --share path only); an errored
-  // check skips neutrally, and the match guard covers owner/repo too.
-  let shareResult: StepResultValue = "skipped";
-  if (opts.share && link !== null) {
-    if (link.fileName !== artifactFileName(comment.prNumber) || link.ownerRepo !== comment.ownerRepo) {
-      deps.err(`share hint skipped: artifact ${link.ownerRepo}/${link.fileName} does not match comment PR ${comment.ownerRepo}#${comment.prNumber}`);
-    } else {
-      const visibility = repoVisibility(link.ownerRepo, deps.runGh);
-      if (visibility === "public") {
-        for (const line of buildShareLines(link.url)) {
-          deps.err(line);
-        }
-        shareResult = "success";
-      } else if (visibility === "private") {
-        deps.err("share: skipped — repo is private; the viewer cannot render this for readers (works automatically once the repo is public)");
-      } else {
-        deps.err("share: skipped — could not verify repo visibility");
-      }
-    }
-  }
   return prResult({
-    code: artifactFailed ? 1 : 0,
+    code: 0,
     bodyRendered: true,
     contributorCount: entries.length,
     receipt,
     commentResult: "success",
-    artifactResult,
-    shareResult,
     handoffSectionIncluded,
-    result: artifactFailed ? "external_failed" : "success",
+    result: "success",
   });
 }
 

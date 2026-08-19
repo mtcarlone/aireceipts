@@ -31,7 +31,7 @@ describe("fetchAndRenderReceipt", () => {
     const hostile = JSON.stringify({
       schemaVersion: PR_RECEIPT_SCHEMA_VERSION,
       bodyInput: { contributors: [], excludedCount: 0 },
-      extras: { details: [{ label: "[x](javascript:alert(1))", row: [], text: "t" }], artifactLink: { fileName: "p.html", url: "javascript:alert(1)" } },
+      extras: { details: [{ label: "[x](javascript:alert(1))", row: [], text: "t" }] },
     });
     const deps: FetchRenderDeps = { fetchRef: () => true, readRef: () => hostile };
     const out = fetchAndRenderReceipt(ARGS, deps);

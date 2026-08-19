@@ -14,7 +14,6 @@ import {
 import { handoffJsonSchema } from "../../src/receipt/exportSchema.js";
 import { toHandoffJson } from "../../src/receipt/json.js";
 import { buildHandoffSlip, renderPrBody, type ContributorView, type PrBodyInput } from "../../src/pr/body.js";
-import { renderPrArtifactHtml } from "../../src/pr/html.js";
 import type {
   ContextThrashWasteLine,
   ReceiptModel,
@@ -262,26 +261,8 @@ describe("SPEC-0059 R5 — PR comment section", () => {
   });
 });
 
-describe("SPEC-0059 R6 — artifact parity", () => {
-  it("renders the same slip strings as a section on the artifact page", () => {
-    const input = prInput();
-    const slip = buildHandoffSlip({ wasteLines: [loop(0.41)], sessionCount: 1, turnCount: 9 }, input);
-    const html = renderPrArtifactHtml({
-      prNumber: 7,
-      body: input,
-      sessions: [{ label: "lead · abc123", model: model({ wasteLines: [loop(0.41)], totalUsd: 2.84 }) }],
-      handoff: slip ?? undefined,
-    });
-    expect(html).toContain("<h2>handoff — flagged pattern cost ≈ $0.41</h2>");
-    expect(html).toContain("FLAGGED PATTERN COST");
-    expect(html).toContain("→ change or stop after two identical failures");
-  });
-
-  it("renders no handoff section when the slip is absent", () => {
-    const html = renderPrArtifactHtml({ prNumber: 7, body: prInput(), sessions: [] });
-    expect(html).not.toContain("handoff —");
-  });
-});
+// SPEC-0059 R6 asserted the slip rendered identically on the artifact page. SPEC-0103 R2
+// deleted that page; the comment-side slip assertions above are the whole contract now.
 
 describe("SPEC-0059 R7 — JSON surface", () => {
   const counts = { turns: 6, toolCalls: 5, compactions: 0 };

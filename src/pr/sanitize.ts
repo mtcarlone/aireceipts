@@ -210,21 +210,10 @@ const handoffSectionDataSchema = z
   })
   .strict();
 
-const artifactLinkSchema = z
-  .object({
-    fileName: str(),
-    url: str(),
-  })
-  .strict();
-
 const prBodyExtrasSchema = z
   .object({
-    artifactLink: artifactLinkSchema.optional(),
     details: boundedArray(detailReceiptSchema).optional(),
     handoff: handoffSectionDataSchema.optional(),
-    // SPEC-0070 R4 — the opt-in tip-link flag round-trips through the ref payload;
-    // omitted on older refs → deserializes as off (the new default).
-    samosa: z.boolean().optional(),
   })
   .strict();
 
@@ -361,16 +350,6 @@ export function preRenderedDollarViolation(payload: PrReceiptPayload): string | 
   return null;
 }
 
-/** An `artifactLink.url` is rendered raw into a Markdown link TARGET (`[text](url)`). Allow
- * only `https://…` with NO character that could close the target early or open a new element
- * — no whitespace, and no `( ) [ ] < > \`` (a url like `https://ok)![x](evil` would otherwise
- * break out and render a second live link). Anything else returns null and the link is dropped.
- * A legitimate artifact URL (a github.io viewer link with a percent-encoded `?src=`) has none
- * of these raw. */
-function safeArtifactUrl(url: string): string | null {
-  return /^https:\/\/[^\s()[\]<>`]+$/i.test(url) ? url : null;
-}
-
 /**
  * R3 — returns a deep copy of `payload` with every attacker-influenceable
  * string neutralized for the exact position it renders into. Live-Markdown
@@ -408,17 +387,6 @@ export function sanitizePrReceiptPayload(payload: PrReceiptPayload): PrReceiptPa
       } else if (line.kind === "trivial-spans") {
         line.cheaperModel = sanitizeMarkdown(line.cheaperModel, SANITIZED_FIELD_CAP);
       }
-    }
-  }
-
-  if (sanitized.extras.artifactLink) {
-    const url = safeArtifactUrl(sanitized.extras.artifactLink.url);
-    if (url === null) {
-      // A non-https target can't be made safe in link-target position — drop the link.
-      sanitized.extras.artifactLink = undefined;
-    } else {
-      sanitized.extras.artifactLink.fileName = sanitizeMarkdown(sanitized.extras.artifactLink.fileName, SANITIZED_FIELD_CAP);
-      sanitized.extras.artifactLink.url = url;
     }
   }
 

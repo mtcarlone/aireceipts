@@ -319,7 +319,6 @@ describe("SPEC-0064 pr-check", () => {
       bodyInput: { contributors: [], excludedCount: 0 },
       extras: {
         details: [{ label: "[x](javascript:alert(1))", row: [], text: "```hostile```" }],
-        artifactLink: { fileName: "p.html", url: "javascript:alert(1)" },
       },
     };
     const json = serializePrReceipt(payload);

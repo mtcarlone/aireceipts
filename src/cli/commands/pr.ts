@@ -9,21 +9,12 @@ async function run(ctx: CommandContext): Promise<number> {
     post: ctx.options.post,
     session: ctx.options.prSession,
     sessions: ctx.options.prSessions,
-    artifact: ctx.options.artifact,
     details: !ctx.options.noDetails,
-    share: ctx.options.share,
     store: ctx.options.store,
     pushRef: ctx.options.pushRef,
-    samosa: ctx.options.samosa,
   });
   if (result.bodyRendered && result.receipt) {
 await ctx.stats.noteReceiptGenerated();
-  }
-  if (result.commentResult === "success") {
-  }
-  if (result.artifactResult === "success") {
-  }
-  if (result.code !== 0) {
   }
   return result.code;
 }

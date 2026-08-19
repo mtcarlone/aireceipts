@@ -28,21 +28,16 @@ const UPSTREAM_REPO = /anandgupta42/;
  * for a spec is how that spec proves it landed.
  */
 const DEFERRED: Record<string, string> = {
-  // Render into receipt/PR output — changing them moves goldens, and SPEC-0103 R5 is
-  // where that regeneration is authorized.
-  "src/receipt/branding.ts": "SPEC-0103 R6 — REPOSITORY_URL + INSTALL_FOOTER_TEXT",
-  "src/pr/body.ts": "SPEC-0103 R5 — the details hint in the PR comment",
-  "src/pr/publish.ts": "SPEC-0103 R2 — VIEWER_URL/SAMOSA_URL die with the artifact flow",
-  // Owned by other specs in this milestone.
-  // scripts/build-docs-site.mjs was here until SPEC-0102 deleted it with the site.
-  // scripts/cite-check.ts was here until SPEC-0105 R4 fixed its user-agent.
-  // .github/workflows/scorecard.yml was here until SPEC-0105 R1 deleted it.
-  // .github/FUNDING.yml was here until SPEC-0103 R4 stripped funding outright.
-  "scripts/preflight-release.mjs": "SPEC-0103 R7 — asserts package.json.repository",
-  // Still names the upstream maintainer as the contact for conduct reports.
-  ".github/CODE_OF_CONDUCT.md": "SPEC-0106 R4 — doc truth-up",
-  // .github/SUPPORT.md and .github/ISSUE_TEMPLATE/config.yml were here until SPEC-0106 R12
-  // retargeted them; this test is what caught that they had gone stale.
+  // Every code entry has now been cleared. The list is kept, empty, because the
+  // honesty test below is what proved each one gone — and the next deferral gets a row
+  // here rather than a quiet exemption.
+  //
+  // Cleared: src/receipt/branding.ts, src/pr/body.ts, src/pr/publish.ts (SPEC-0103);
+  // scripts/build-docs-site.mjs (SPEC-0102); scripts/cite-check.ts,
+  // .github/workflows/scorecard.yml (SPEC-0105); .github/FUNDING.yml (SPEC-0103 R4);
+  // scripts/preflight-release.mjs (SPEC-0103 R7); .github/SUPPORT.md,
+  // .github/ISSUE_TEMPLATE/config.yml (SPEC-0106 R12).
+  ".github/CODE_OF_CONDUCT.md": "SPEC-0106 R4 — names the upstream maintainer as conduct contact",
 };
 
 function walk(dir: string): string[] {

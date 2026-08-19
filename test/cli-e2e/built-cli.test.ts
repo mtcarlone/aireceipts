@@ -303,9 +303,10 @@ describe("built CLI e2e", () => {
     expect(result.stdout).toContain("AIRECEIPTS");
     expect(result.stdout).toContain("Claude Code");
     expect(result.stdout).toContain("TOTAL");
-    // SPEC-0055 (amended): the card carries no methodology footnote and no
-    // samosa footer — the footer is the plain install CTA.
-    expect(result.stdout).toContain("npx aireceipts-cli");
+    // SPEC-0055 (amended): the card carries no methodology footnote and no samosa footer
+    // — the footer is the plain install CTA, which SPEC-0103 R6 pointed at this fork.
+    expect(result.stdout).toContain("npm i -g github:mtcarlone/aireceipts");
+    expect(result.stdout).not.toContain("npx aireceipts-cli");
     expect(result.stdout).not.toContain("Per-turn cost split");
     expect(result.stdout).not.toContain("buy me a samosa");
   });

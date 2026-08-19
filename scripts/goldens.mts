@@ -14,9 +14,6 @@ import { renderReceiptSvg, renderCompareSvg } from "../src/receipt/svg.js";
 import { renderMiniReceipt } from "../src/receipt/mini.js";
 import { renderHandoff } from "../src/receipt/handoff.js";
 import { TEMPLATE_NAMES } from "../src/receipt/blocks.js";
-import { renderPrArtifactHtml } from "../src/pr/html.js";
-import { renderPerCommitLines } from "../src/pr/perCommit.js";
-import type { ContributorView } from "../src/pr/body.js";
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 
 const update = process.argv.includes("--update");
@@ -126,41 +123,8 @@ for (const e of hostileCorpus) {
   }
 }
 
-// SPEC-0027 R1: the PR receipt artifact page — one two-session golden built
-// from already-loaded fixture models with fixed provenance (I1/I5).
-mkdirSync("goldens/html", { recursive: true });
-function artifactView(role: ContributorView["role"], sessionId: string, model: ReceiptModel): ContributorView {
-  return {
-    role,
-    sessionId,
-    slice: { kind: "full", startTurn: 0, endTurn: 0, turnCount: 1, label: "entire session (slice unavailable)" },
-    modelMix: model.modelMix,
-    usd: model.totalUsd,
-    tokens: model.totalTokens,
-    subagents: [],
-  };
-}
-const artifactViews = [artifactView("builder", "golden-builder", pricedModel), artifactView("builder", "golden-loop", loopModel)];
-// SPEC-0031 R3 — the golden pins the per-commit surface: fixed rows through the
-// real line renderer, the labeled bucket, and the inert template island.
-const goldenPerCommitRows = [
-  { shortSha: "abc1234", subject: "feat: golden first commit", turnCount: 3, usd: 0.12, totalTokens: 41000, extraCount: 0 },
-  { shortSha: "def5678", subject: "fix: golden follow-up", turnCount: 2, usd: null, totalTokens: 9800, extraCount: 1 },
-];
-check(
-  "goldens/html/pr-artifact.html",
-  renderPrArtifactHtml({
-    prNumber: 42,
-    body: { contributors: artifactViews, excludedCount: 1 },
-    sessions: artifactViews.map((v, i) => ({
-      label: `${v.role} · ${v.sessionId}`,
-      model: i === 0 ? pricedModel : loopModel,
-      perCommitLines: i === 0 ? renderPerCommitLines(goldenPerCommitRows) : undefined,
-    })),
-    notAttributable: ["builder · golden-loop"],
-    perCommitJson: JSON.stringify([{ session: "golden-builder", rows: goldenPerCommitRows }]),
-  }),
-);
+// SPEC-0103 R2 — the PR receipt artifact page (and its per-commit island) was deleted
+// with the --artifact flow; goldens/html/pr-artifact.html goes with it.
 
 if (drift > 0) process.exit(1);
 if (!update) console.log(`goldens: ${count} artifacts byte-identical.`);
