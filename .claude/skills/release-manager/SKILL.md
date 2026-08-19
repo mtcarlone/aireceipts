@@ -49,7 +49,8 @@ Each returns findings + a personal GO / NO-GO with one paragraph of reasoning.
   run the binary against a fixture transcript → assert exit 0 + a rendered receipt.
   This is the only test that catches packaging breaks (files whitelist, bin path,
   runtime-vs-dev dependencies).
-- `npm publish --dry-run` — inspect the file list line by line (no fixtures, no
+- `npm pack --dry-run` — inspect the file list line by line (this fork is `private`,
+  so `npm publish --dry-run` refuses; `npm pack` shows the same tarball). (No fixtures, no
   transcripts, no .env, no internal docs).
 - gitleaks full-history scan (the pre-flip button) — clean or explained.
 - `/review-docs` panel verdict (blocking per the release skill already).

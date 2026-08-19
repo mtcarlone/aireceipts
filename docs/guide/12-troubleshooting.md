@@ -55,24 +55,6 @@ means "I won't invent a number," not "something failed." Add a price for the mod
 (one cited PR) and it prices from then on. Why, and how pricing works:
 [How pricing is estimated](13-pricing.md).
 
-## A one-time note about diagnostics on first run
-
-The very first time you run aireceipts, it prints this once:
-
-```
-aireceipts sends anonymous, content-free diagnostics and feature-usage events (command, coarse buckets, and a random install identifier — never transcript content, prompts, file paths, repo names, or dollar amounts). Disable anytime with AIRECEIPTS_TELEMETRY=off or DO_NOT_TRACK=1. Run --telemetry-show to see exactly what a run would send. Details: docs/telemetry.md
-```
-
-It never prints again after that. To turn telemetry off entirely (zero network
-calls — not "less," zero), set either environment variable:
-
-```sh
-export AIRECEIPTS_TELEMETRY=off      # or DO_NOT_TRACK=1
-```
-
-To see exactly what a run would send — and send nothing — run `aireceipts
---telemetry-show`. Full detail: [docs/telemetry.md](../telemetry.md).
-
 ## Turn off the automatic session-end receipt
 
 If you ran `install-hook` and want it gone:

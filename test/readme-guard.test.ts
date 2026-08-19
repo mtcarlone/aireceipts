@@ -98,9 +98,13 @@ describe("SPEC-0029 · README guard", () => {
     expect(lines.length).toBeLessThanOrEqual(MAX_LINES);
   });
 
-  it("R4: trust and telemetry docs are linked", () => {
+  it("R4: the trust doc is linked, and the deleted telemetry doc is not", () => {
     expect(readme).toContain("docs/trust.md");
-    expect(readme).toContain("docs/telemetry.md");
+    // SPEC-0106 R3 — docs/telemetry.md documented a subsystem SPEC-0100 removed. The guard
+    // is inverted rather than deleted: a link here would be a dangling promise of a
+    // disclosure page for telemetry that no longer exists.
+    expect(readme).not.toContain("docs/telemetry.md");
+    expect(readme).not.toMatch(/AIRECEIPTS_TELEMETRY|DO_NOT_TRACK|--telemetry-show/);
   });
 
   it("SPEC-0053 R1: the PR-receipt proof image is committed and linked to a live comment on this repo", () => {

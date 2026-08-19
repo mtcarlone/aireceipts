@@ -4,7 +4,7 @@ aireceipts reads the transcripts your AI coding agent already writes to disk and
 prints a cited Standard-API list-price-equivalent floor for a session. It is not
 an invoice or subscription allocation. No account, no API key; your
 transcripts and code are never uploaded (anonymous diagnostics are opt-out — see
-[docs/telemetry.md](../telemetry.md)).
+the fork notes).
 
 This page takes you from nothing to a receipt, a setup report, a weekly total,
 and optional automation — in about a minute.
@@ -182,4 +182,4 @@ Full walkthrough: [Install the agent hook](03-install-hook.md).
 - **[Set a budget](08-budget.md)** — get an exit code when the week crosses a cap.
 - **[FAQ](../faq.md)** — how this differs from usage dashboards, what the dollars
   mean on a subscription, what leaves your machine (nothing but disclosed,
-  content-free telemetry), and more.
+  and more.

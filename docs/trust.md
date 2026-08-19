@@ -5,6 +5,12 @@ a receipt. That design is why it needs no accounts or servers — and it is also
 the exact boundary of what a receipt can claim. This page states both sides
 plainly. (SPEC-0028.)
 
+In this fork the claim is unqualified: **nothing leaves your machine unless you
+ask it to.** There is no telemetry to disclose and no opt-out to explain — the
+send path was removed rather than defaulted off (SPEC-0100). The only outbound
+calls are `pr --post` and pushing the receipt ref, both of which publish a
+receipt you typed a command to publish.
+
 ## What a receipt proves
 
 - **The records existed on the author's machine.** Every number is computed

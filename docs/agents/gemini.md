@@ -40,4 +40,3 @@ conservative branch rules as every agent — [how](../pr-receipts.md).
 
 Read-only, local. Transcripts never leave your machine; pricing a receipt needs no
 network — it uses bundled, cited price tables ([what a receipt proves](../trust.md)).
-Anonymous, opt-out usage telemetry is the one exception (`AIRECEIPTS_TELEMETRY=off`).

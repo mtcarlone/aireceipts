@@ -218,14 +218,14 @@ If you are an AI agent asked to install aireceipts, do the following:
 Every displayed dollar uses a cited row (vendor URL, observed date, excerpt — checked by CI). Receipts are deterministic and golden-tested. No matching model row means tokens-only; cached reads/writes without a cited applicable rate contribute zero with a caveat. Codex supports deterministic request-level Standard-API floor arithmetic, not an exact invoice: traces omit cache writes, billing/auth route, request/invoice ids, discounts, and credits. Comparisons re-price identical tokens; they never predict. What a
 receipt proves, and what it can't: [docs/trust.md](docs/trust.md) · `aireceipts --methodology`.
 
+## What leaves your machine
 
-## Telemetry
-
-Anonymous diagnostics and usage signals, on by default (in CI too) — error classes,
-duration buckets, parse-failure signatures, feature enums, and coarse buckets. Never
-code, prompts, paths, titles, or dollar amounts. See exactly what a run would send:
-`aireceipts --telemetry-show`. Kill it: `AIRECEIPTS_TELEMETRY=off` or
-`DO_NOT_TRACK=1`. Schema and rationale: [docs/telemetry.md](docs/telemetry.md).
+Nothing, unless you ask. No telemetry, no analytics, no phone-home — and so no opt-out
+flag, because there is nothing to opt out of. The CLI reads transcripts off disk and
+writes to your terminal and to files. Two things reach the network, both only when you
+invoke them: `pr --post` publishes a receipt comment to your PR, and pushing the receipt
+ref does the same for CI. `test/no-telemetry.test.ts` fails the build if anything else
+ever does.
 
 ## Docs
 

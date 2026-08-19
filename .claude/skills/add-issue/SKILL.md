@@ -34,7 +34,7 @@ Public repo — write for a contributor who has no context from your session:
 
 Repo conventions still apply inside issue text: no fabricated numbers, no
 competitor/inspiration-source comparisons, and any feature-work issue should note
-that the fix ships with its SPEC-0043 telemetry events + docs parity in the same PR.
+that the fix ships with its docs parity in the same PR.
 
 ## 3. Create it
 

@@ -22,7 +22,6 @@ marked PR comment through `gh`.
 `npx` needs Node/npm. Posting needs the [`gh` CLI](https://cli.github.com/) authenticated
 to your repo (`gh auth login`); no other tokens are involved, and receipt data goes only
 to GitHub. (Like every command, `pr` may also flush the content-free
-[usage telemetry](telemetry.md) unless disabled — that endpoint never receives receipt
 data.) Re-running after
 more commits edits the same comment in place — no comment spam. If auto-selection finds
 more than one matching session (or you want a specific one), pass `--session <id>` (an id
@@ -422,7 +421,7 @@ conservatively:
 Zero credited sessions → `aireceipts pr` refuses to guess and asks for `--session <id>`.
 One selector is an exact override; two or more are additive to this auto set.
 The `cwd`/branch/SHA signals used for matching are attribution-only: they never enter
-the rendered receipt, `--json`/`--csv`, or telemetry.
+the rendered receipt or `--json`/`--csv`.
 
 Child rollups use true interval intersection, not endpoint containment: a
 child is included whole when `child.start <= parent.end` and

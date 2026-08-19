@@ -23,7 +23,10 @@ const QUESTIONS = [
 const CANONICAL_LINKS = [
   "trust.md",
   "guide/13-pricing.md",
-  "telemetry.md",
+  // SPEC-0106 R3 — the "does it send anything" answer pointed at telemetry.md, which
+  // documented a subsystem SPEC-0100 deleted. Its canonical doc is now the fork note,
+  // which is where "why is there nothing to disclose" is actually explained.
+  "fork.md",
   "trust.md",
   "guide/13-pricing.md",
   "guide/13-pricing.md",
