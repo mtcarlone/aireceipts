@@ -94,47 +94,43 @@ until you rebuild and commit 52 generated HTML files. Deleting the site deletes 
 | [SPEC-0106](./SPEC-0106-truth-up-constitution-and-docs.md) | all | The claims left false by 0100–0105 | Low — must land last |
 | [SPEC-0107](./SPEC-0107-user-invoked-price-refresh.md) | — | *Adds* `update-price`; **deferred, not this wave** | — |
 
-## Carve-out status (updated 2026-08-17)
+## Carve-out status — COMPLETE (2026-08-19)
+
+All eight specs landed. `SPEC-0107` (`update-price`) remains deferred by design.
 
 | Spec | Status |
 |---|---|
-| SPEC-0104 — CI supply chain | **shipped** |
-| SPEC-0102 — website | **shipped** (landed early: the site was blocking docs work) |
+| SPEC-0100 — telemetry | **shipped** — Azure pipe gone, 3,678 lines removed |
 | SPEC-0101 — benchmark client | **shipped** |
+| SPEC-0102 — website | **shipped** — 15,291 lines removed; landed early, it was blocking docs work |
+| SPEC-0103 — upstream links | **shipped** — artifact/share/samosa gone, 74 goldens regenerated |
+| SPEC-0104 — CI supply chain | **shipped** |
 | SPEC-0105 — external services | **shipped** |
-| SPEC-0103 — upstream links | *partial* — funding stripped; the rendering half is pending |
-| SPEC-0106 — docs truth-up | *partial* — R1 (I4), R11 sweep, R12 routing landed; docs/telemetry.md + the rest pending |
-| SPEC-0100 — telemetry | **shipped** — the Azure pipe is gone; 3,678 lines removed |
+| SPEC-0106 — docs truth-up | **shipped** |
+| SPEC-0107 — `update-price` | *draft, deferred* — promote when wanted |
 
-### Upstream references still in the tree
+### What the fence says now
 
-The fence (`test/fork-supply-chain.test.ts`) hard-fails on any upstream package or repo
-reference in an executable surface, and ratchets the rest. **13 files** still name upstream,
-down from 24. Every one is accounted for:
+`test/fork-supply-chain.test.ts`:
+- **Tier 1 (hard fail):** zero upstream package or repo references in any executable
+  surface — workflows, hooks, adopter kit, `src/`, `scripts/`. The `DEFERRED` allowlist
+  is **empty**; every entry was cleared by the spec that owned it.
+- **Tier 2 (ratchet):** 24 → 7. The 7 remaining files name upstream *as* upstream —
+  README, `faq.md`, `fork.md`, `02-install.md`, plus two historical notes. That is
+  deliberate: the goal is zero **couplings**, not zero **mentions**.
 
-| What | Where | Owner |
-|---|---|---|
-| Rendered receipt footer (`INSTALL_FOOTER_TEXT`, `REPOSITORY_URL`) | `src/receipt/branding.ts` + **7 doc samples** + 74 goldens | SPEC-0103 R5/R6 |
-| PR-comment details hint | `src/pr/body.ts` | SPEC-0103 R5 |
-| Viewer + samosa URLs | `src/pr/publish.ts` | SPEC-0103 R2/R4 |
-| `package.json.repository` assertion | `scripts/preflight-release.mjs` | SPEC-0103 R7 |
-| Conduct-report contact | `.github/CODE_OF_CONDUCT.md` | SPEC-0106 R4 |
-| npm-publish release process | `docs/internal/releasing.md` | SPEC-0106 R4 |
-| CII/best-practices self-assessment | `docs/internal/cii-best-practices.md` | SPEC-0106 R4 |
-| Deliberate references naming upstream *as* upstream | `README.md`, `docs/fork.md`, `docs/faq.md`, guides | **keep** |
+`test/no-telemetry.test.ts`: zero `fetch`/`node:http`/`applicationinsights`/`/v2/track`
+in `src/`, with exactly one allowlisted caller — `src/pr/commentApi.ts`, the GitHub
+comment upsert behind `pr --post`. Red-path verified.
 
-The last row is the one to watch: some references *should* survive. A fork that never names
-its upstream is not cleaner, it is less honest. The goal is zero *couplings*, not zero
-*mentions*.
+### Known consequences worth revisiting
 
-### The doc samples are the interesting deferral
-
-Seven rendered receipt samples across `README.md` and `docs/guide/**` still show
-`npx aireceipts-cli` in the centred footer. That is not an oversight: a guard pins every
-fenced receipt byte-identical to a committed golden, so the docs cannot show a footer the
-tool does not emit. They change in one motion with `INSTALL_FOOTER_TEXT` and the 74 goldens
-when SPEC-0103 lands. Editing them earlier would trade a real coupling for a documentation
-lie.
+- **Per-commit cost tables (SPEC-0031) are gone.** They rendered only on the artifact
+  page, so dropping `--artifact` took them. Recoverable from git; surfacing them in the
+  PR comment instead is comment redesign, which no spec here authorizes.
+- **`docs/internal/cii-best-practices.md`** is a badge self-assessment this fork is not
+  pursuing. Retargeted, not deleted — say the word.
+- **The Azure key stays in git history**, disclosed in `SECURITY.md` rather than rewritten.
 
 ## Recommended sequencing
 

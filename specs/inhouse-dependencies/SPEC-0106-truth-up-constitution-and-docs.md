@@ -1,7 +1,7 @@
 ---
 id: SPEC-0106
 title: Truth up the constitution, README, and docs after divestment
-status: draft
+status: shipped
 milestone: M-inhouse
 depends: [SPEC-0100, SPEC-0101, SPEC-0102, SPEC-0103, SPEC-0104, SPEC-0105]
 ---
@@ -133,6 +133,37 @@ This spec lands **last**, in one pass, after the code has stopped moving.
 - **Renaming the project.** Out of scope; SPEC-0104 R7 settles only the *publish* posture.
 - **Landing before the code specs.** This spec is worthless if written against a moving
   target — hence `depends:` on all six.
+
+## Build notes (landed 2026-08-18/19, in two parts)
+
+- **R1 landed early, with SPEC-0100.** Leaving I4 licensing a pipe that no longer existed
+  — in the document every agent reads first — was not worth one commit of latency. It also
+  surfaced that I1 claimed "zero network in the product path" too; I1 is now scoped to
+  determinism, I4 to locality.
+- **R3: `docs/trust.md` needed no rewrite.** The requirement assumed it made the weaker
+  disclosed-telemetry claim. It never did — it was already accurate, so it got one
+  paragraph stating the stronger fact rather than a correction. Worth recording: the spec
+  was wrong about the document, not the document about the product.
+- **R5 inverted four guards rather than deleting them**, so a returning claim fails the
+  build: readme-guard now requires `docs/telemetry.md` to be ABSENT and bans
+  `AIRECEIPTS_TELEMETRY` / `DO_NOT_TRACK` / `--telemetry-show`; the FAQ's canonical-link
+  table points at `fork.md`.
+- **R12's misroute class was wider than SECURITY.md.** `.github/CODE_OF_CONDUCT.md` named
+  the upstream maintainer as the conduct contact and sent advisories to upstream's form.
+  The fence missed it because its ratchet tier counts files, it does not read them —
+  a real limit of a count-based ratchet, recorded here rather than papered over.
+- **R9 turned up a broken recipe, not just stale prose.** `docs/pr-receipts.md`'s inline
+  copy of the self-contained CI caller was missing the install step the committed
+  `docs/adopt/pr-check-caller.yml` has, so copy-pasting it produced a workflow that ran
+  `aireceipts pr-check` with nothing installed. `docs/internal/releasing.md` was 120 lines
+  of OIDC trusted-publishing runbook for a deleted workflow; rewritten for the git-tag
+  model with a real install-verification step.
+- **R8:** four skills reconciled — `review-docs` (telemetry↔schema parity surface),
+  `add-issue` (SPEC-0043 events), `release-manager` (`npm publish --dry-run` refuses on a
+  private package), and `release` (drove the deleted publish workflow).
+- **Ratchet: 24 → 7.** The 7 remaining files name upstream deliberately. The goal was
+  always zero *couplings*, not zero *mentions* — a fork that never names its upstream is
+  less honest, not cleaner.
 
 ## Test matrix
 

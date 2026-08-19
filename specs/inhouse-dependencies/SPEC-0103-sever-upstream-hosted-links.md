@@ -1,7 +1,7 @@
 ---
 id: SPEC-0103
 title: Sever upstream-hosted links, share intents, and funding
-status: draft
+status: shipped
 milestone: M-inhouse
 depends: []
 ---
@@ -112,6 +112,35 @@ number traceable — including to a link that still resolves).
 - **Changing `LICENSE` or `NOTICE`.** Apache-2.0 attribution is preserved verbatim (R7).
 - **Redesigning the PR comment.** Only the tip line is removed; layout, ordering, and
   content are otherwise untouched (R5).
+
+## Build notes (landed 2026-08-19)
+
+- **R5's 74-file prediction was exact.** 49 `.txt` goldens changed exactly 2 lines each
+  (both footer); 24 `.svg` goldens changed only two text tokens with `width`/`height`/
+  `viewBox` byte-identical, so the longer install string did not reflow the card; and
+  `goldens/html/pr-artifact.html` was deleted with the page. **Zero dollar figures moved**
+  anywhere in the diff — verified by grepping the diff for `$`, which is the check that
+  actually matters.
+- **This unblocked a deferral flagged three sessions earlier.** The 7 sample receipts in
+  `README.md` and `docs/guide/**` are pinned byte-identical to goldens by a guard, so they
+  could not be corrected until the goldens moved. They now show what the tool prints.
+- **R2 cost more than the artifact.** `--artifact` was the ONLY consumer of
+  `src/pr/perCommit.ts` — per-commit cost tables (SPEC-0031) rendered on the artifact page
+  and nowhere else, so option (a) takes them with it. `buildHandoffSlip` survived because
+  the PR comment uses it too. **This is a real feature loss, not just link plumbing**, and
+  it is recoverable from git if the tables should be surfaced in the comment instead —
+  that is comment redesign, an explicit non-goal here.
+- **R8 held, and found the hole it was written for.** `safeArtifactUrl` — the https
+  allowlist — existed solely to vet the artifact link target. It is gone with the field,
+  so no allowlist sits there quietly permitting a host nothing renders any more.
+- **Ref-payload compatibility:** payloads carrying `extras.artifactLink` or
+  `extras.samosa` are now rejected by the strict schema. A stale ref re-renders as
+  no-receipt until the next push regenerates it — acceptable, and the workflow already
+  treats "no ref" as a normal state.
+- **R7:** `LICENSE` and `NOTICE` verified byte-identical after the change.
+
+Verification: `tsc`, `eslint`, `vitest` (125 files / 1,863 tests), `verify-goldens`,
+`hygiene` — all exit 0.
 
 ## Test matrix
 
