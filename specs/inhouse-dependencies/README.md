@@ -2,6 +2,10 @@
 
 *Audit date: 2026-08-17 · against `feat/strip-adjust` at `34867fa` (v0.11.0)*
 
+> **Picking this up fresh, or handing it to an agent? Start with
+> [PROMPT.md](./PROMPT.md).** It carries the work queue in priority order, the decisions
+> already made, and the traps this work actually hit.
+
 ## Why this exists
 
 This repo is a fork of `anandgupta42/receipts`. The fork exists to control what ships and
@@ -93,6 +97,9 @@ until you rebuild and commit 52 generated HTML files. Deleting the site deletes 
 | [SPEC-0105](./SPEC-0105-external-service-dependencies.md) | 3 | Scorecard, Stryker, curl'd binaries, cron fetches | Low |
 | [SPEC-0106](./SPEC-0106-truth-up-constitution-and-docs.md) | all | The claims left false by 0100–0105 | Low — must land last |
 | [SPEC-0107](./SPEC-0107-user-invoked-price-refresh.md) | — | *Adds* `update-price`; **deferred, not this wave** | — |
+| [SPEC-0108](./SPEC-0108-legacy-hook-migration.md) | follow-on | *Adds* legacy-hook detection + removal | Medium — user config |
+| [SPEC-0109](./SPEC-0109-fork-package-identity.md) | follow-on | *Adds* a build discriminator | Low — decision required |
+| [SPEC-0110](./SPEC-0110-upstream-merge-procedure.md) | follow-on | *Adds* the upstream merge procedure | Low — needed before first merge |
 
 ## Carve-out status — COMPLETE (2026-08-19)
 

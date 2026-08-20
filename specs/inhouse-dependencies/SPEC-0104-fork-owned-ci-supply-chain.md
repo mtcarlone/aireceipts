@@ -141,6 +141,16 @@ Amendments discovered during the build, recorded because they change the spec's 
   and an object keyed by package name on npm ≥ 12; the tarball smoke test assumed the array
   and was already red locally.
 
+- **Observed consequence of R1's base-sha pinning (2026-08-19, first real PR).** The ref
+  payload stores structured data only, so the footer is rendered CI-side from the base
+  branch's code. A PR that changes the renderer therefore gets a receipt showing the OLD
+  output while the developer's local render shows the new one — exactly what happened on
+  the divestment PR, whose receipt carried `github.com/anandgupta42/receipts` after
+  SPEC-0103 had already changed it. Not a bug: it is the security property (a PR cannot
+  edit its own judge) made visible, and it self-corrects on merge. Documented in
+  `docs/pr-receipts.md` under "Why a receipt can look stale…", because it reads as a
+  regression until you know the cause.
+
 Verification at landing: `tsc --noEmit`, `eslint --max-warnings 0`, `vitest run`
 (147 files / 2,228 tests), `verify-goldens.mjs`, `hygiene.mjs`, `spec-lint.mjs` — all exit 0.
 Goldens unchanged, as required.

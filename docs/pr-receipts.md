@@ -394,6 +394,25 @@ decision record is [SPEC-0052](../specs/SPEC-0052-github-app-deferral.md).
   with the explicit line `not proven savings`; it is not a savings floor or
   ceiling.
 
+## Why a receipt can look stale on a PR that changes the renderer
+
+The receipt ref stores **structured data only** — `schemaVersion`, `bodyInput`, `extras`
+(`src/pr/payload.ts`). The rendered text, including the footer, is produced at render time
+from the code in the repo.
+
+CI renders it from `github.event.pull_request.base.sha` — the **base branch**, not your
+branch (`.github/workflows/pr-receipt-check.yml`). That is deliberate: a PR must not be able
+to edit the renderer, the sanitizer, or the verdict script that judges it (SPEC-0104 R3).
+
+The visible consequence: **if your PR changes the renderer, the receipt posted on it is
+rendered by the old renderer.** You will see the base branch's output — old footer, old
+branding, old layout — while your local `aireceipts pr` shows the new output. Neither is
+wrong, and it corrects itself the moment the PR merges and becomes the base for the next
+one.
+
+If the two disagree in a way that surprises you, check whether your branch touched
+`src/pr/body.ts`, `src/receipt/**`, or `src/receipt/branding.ts` before assuming a bug.
+
 ## How sessions are matched to a PR
 
 Auto-selection (no `--session`) credits every session that can be tied to the branch,

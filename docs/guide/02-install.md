@@ -28,6 +28,82 @@ npm install -g github:mtcarlone/aireceipts#v0.11.0
 There is no `npx` one-liner for this fork. `npx aireceipts-cli` would fetch upstream's
 package from npm, not this build.
 
+## Coming from upstream's `aireceipts-cli`?
+
+Read this if you ever ran `npm i -g aireceipts-cli` or `npx aireceipts-cli`.
+
+Both packages are named `aireceipts-cli` and both install a binary called `aireceipts`.
+That makes the switch easy but the *diagnosis* hard, and it leaves one thing behind that
+matters.
+
+### 1. Installing this fork replaces upstream's install
+
+Same package name, same `bin`, so npm overwrites it. No uninstall step needed:
+
+```sh
+npm install -g github:mtcarlone/aireceipts
+```
+
+Do **not** use `npm update -g aireceipts-cli` afterwards. That name resolves to the npm
+registry, so depending on your npm version it can quietly pull upstream's build back over
+this one. To upgrade, re-run the install command above — it is unambiguous.
+
+### 2. Check which build you actually have
+
+`aireceipts --version` and `npm ls -g` cannot tell you: both builds report
+`aireceipts-cli@0.11.0`. The receipt footer is the reliable answer:
+
+```sh
+aireceipts --demo | tail -3
+```
+
+| Footer says | You have |
+|---|---|
+| `github.com/mtcarlone/aireceipts` | **this fork** |
+| `github.com/anandgupta42/receipts` | upstream's build |
+
+### 3. Remove the orphaned session hook — this one is important
+
+If you ever ran `install-hook` under upstream, your Claude Code settings still contain a
+hook entry that this fork's `uninstall-hook` **will not remove**. Uninstall matches the
+command string as an identity key, and the strings changed:
+
+| | command written into settings |
+|---|---|
+| upstream | `npx aireceipts-cli --mini`, `npx -y aireceipts-cli@latest hook pre-push` |
+| this fork | `aireceipts --mini`, `aireceipts hook pre-push` |
+
+Left in place, that stale entry runs `npx aireceipts-cli` at the end of every session —
+silently downloading upstream's package from npm each time. It is the one way the
+dependency this fork removed can come back, and it lives in your home directory where no
+test in this repo can see it.
+
+Find it:
+
+```sh
+grep -n "npx .*aireceipts-cli" ~/.claude/settings.json .claude/settings.json 2>/dev/null
+```
+
+Any hit is a stale entry. Delete that hook object by hand (or run upstream's
+`uninstall-hook` *before* switching, which still matches its own strings), then install
+this fork's hook if you want it:
+
+```sh
+aireceipts install-hook
+```
+
+Check the same way for `.codex/hooks.json` and any repo-committed
+`.github/workflows/*.yml` that still calls `npx -y aireceipts-cli@latest`.
+
+### 4. Your local counters survive
+
+`~/.aireceipts/state.json` carries over. This fork ignores the fields it no longer uses
+(`installId`, `milestones`) on read and stops writing them, so `aireceipts stats` keeps
+your run and receipt history rather than resetting.
+
+One file is now dead and safe to delete: `~/.aireceipts/telemetry.json`, the first-run
+notice marker. Nothing reads it.
+
 ## From a clone
 
 No global install needed — useful when global installs are barred, or when you are working
