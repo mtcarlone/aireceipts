@@ -1,13 +1,13 @@
 // SPEC-0018 — the `--version`/`-v` flag through the real option parser,
 // registered help text, and main() dispatch (SPEC-0018 registry surface).
 // Mirrors test/cli/share-flag.test.ts's shape for the analogous guard.
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseOptions } from "../../src/cli/options.js";
 import { command as versionCommand } from "../../src/cli/commands/version.js";
-import { getCliVersion } from "../../src/telemetry/helpers.js";
+import { getCliVersion } from "../../src/stats/version.js";
 import { main } from "../../src/cli/index.js";
 
 describe("SPEC-0018 --version/-v CLI surface", () => {
@@ -38,15 +38,12 @@ describe("SPEC-0018 --version/-v CLI surface", () => {
     const errWrites: string[] = [];
     const savedOut = process.stdout.write.bind(process.stdout);
     const savedErr = process.stderr.write.bind(process.stderr);
-    const savedTelemetry = process.env.AIRECEIPTS_TELEMETRY;
     const savedHome = process.env.AIRECEIPTS_HOME;
     // Isolated config dir with the first-run notice pre-marked shown — the
     // empty-stderr assertion below must not depend on the real HOME's state.
     const home = await mkdtemp(join(tmpdir(), "aireceipts-version-flag-"));
     await mkdir(join(home, ".aireceipts"), { recursive: true });
-    await writeFile(join(home, ".aireceipts", "telemetry.json"), JSON.stringify({ shown: true }), "utf8");
     process.env.AIRECEIPTS_HOME = home;
-    process.env.AIRECEIPTS_TELEMETRY = "off";
     process.stdout.write = ((s: string) => (outWrites.push(String(s)), true)) as typeof process.stdout.write;
     process.stderr.write = ((s: string) => (errWrites.push(String(s)), true)) as typeof process.stderr.write;
     try {
@@ -57,7 +54,6 @@ describe("SPEC-0018 --version/-v CLI surface", () => {
     } finally {
       process.stdout.write = savedOut;
       process.stderr.write = savedErr;
-      process.env.AIRECEIPTS_TELEMETRY = savedTelemetry;
       if (savedHome === undefined) delete process.env.AIRECEIPTS_HOME;
       else process.env.AIRECEIPTS_HOME = savedHome;
       await rm(home, { recursive: true, force: true });

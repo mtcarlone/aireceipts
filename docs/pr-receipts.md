@@ -11,7 +11,7 @@ opt-in setting for maintainers who want same-repo PRs to require a receipt.
 From your checkout (or worktree) with the PR branch checked out:
 
 ```sh
-npx aireceipts-cli pr --post
+aireceipts pr --post
 ```
 
 That is the finalizer for humans, Codex, Claude Code, OpenCode, Cursor, and any other
@@ -22,14 +22,13 @@ marked PR comment through `gh`.
 `npx` needs Node/npm. Posting needs the [`gh` CLI](https://cli.github.com/) authenticated
 to your repo (`gh auth login`); no other tokens are involved, and receipt data goes only
 to GitHub. (Like every command, `pr` may also flush the content-free
-[usage telemetry](telemetry.md) unless disabled — that endpoint never receives receipt
 data.) Re-running after
 more commits edits the same comment in place — no comment spam. If auto-selection finds
 more than one matching session (or you want a specific one), pass `--session <id>` (an id
 from `aireceipts --list`):
 
 ```sh
-npx aireceipts-cli pr --post --session <id>
+aireceipts pr --post --session <id>
 ```
 
 One `--session` keeps the exact-session override. To attach work that fell
@@ -37,7 +36,7 @@ outside the conservative auto window while retaining auto-found authors and
 helpers, repeat the flag for every explicit attachment:
 
 ```sh
-npx aireceipts-cli pr --post --session <lead-id> --session <retry-id>
+aireceipts pr --post --session <lead-id> --session <retry-id>
 ```
 
 Two or more occurrences form `auto-selected ∪ explicitly listed`, deduplicated
@@ -67,7 +66,7 @@ copy the body straight into a comment.
 For a dry run without posting:
 
 ```sh
-npx aireceipts-cli pr
+aireceipts pr
 ```
 
 ### Assistant instruction
@@ -75,7 +74,7 @@ npx aireceipts-cli pr
 Use the same instruction for every coding assistant:
 
 ```text
-Before you finish a PR-producing task, run `npx aireceipts-cli pr --post` from the repo worktree and include any failure message in the handoff.
+Before you finish a PR-producing task, run `aireceipts pr --post` from the repo worktree and include any failure message in the handoff.
 ```
 
 ### Optional convenience: git alias
@@ -84,7 +83,7 @@ This is only a local shortcut. It is not required for adoption and does not repl
 one command above.
 
 ```sh
-git config alias.receipt '!npx aireceipts-cli pr --post'
+git config alias.receipt '!aireceipts pr --post'
 git receipt                  # after pushing your branch
 ```
 
@@ -132,7 +131,7 @@ export AIRECEIPTS_PREPUSH_ACTIVE
 if command -v aireceipts >/dev/null 2>&1; then
   aireceipts pr --store ref --push-ref >/dev/null 2>&1 || true
 elif command -v npx >/dev/null 2>&1; then
-  npx -y aireceipts-cli@latest pr --store ref --push-ref >/dev/null 2>&1 || true
+  aireceipts pr --store ref --push-ref >/dev/null 2>&1 || true
 fi
 exit 0
 ```
@@ -144,7 +143,7 @@ chmod +x .git/hooks/pre-push
 On every branch push the hook tries to attach: when a local session matches the
 checked-out branch it writes `refs/aireceipts/<slug>` and pushes that ref to
 `origin`, and the committed
-[PR check workflow](https://github.com/anandgupta42/receipts/blob/main/docs/adopt/pr-check-caller.yml)
+[PR check workflow](https://github.com/mtcarlone/aireceipts/blob/main/docs/adopt/pr-check-caller.yml)
 renders and posts the receipt comment on the PR with no further step. When no
 session matches (or anything else goes wrong) it does nothing, silently — the
 push always proceeds either way. Honest scope: receipts are generated locally,
@@ -154,7 +153,7 @@ transcripts, one clone at a time (git does not sync hooks; in a linked worktree,
 worktrees share, and note that a `core.hooksPath` setting overrides `.git/hooks`
 entirely). Teammates either paste the same file into their clones or rely on the
 committed agent hooks below, which travel with the repo. A global install
-(`npm i -g aireceipts-cli`) keeps the hook fast; without one it falls back to
+(`npm install -g github:mtcarlone/aireceipts`) keeps the hook fast; without one it falls back to
 `npx`. If the repo already manages hooks (husky, a central `core.hooksPath`
 dispatcher), don't replace them: save this as its own executable file (for
 example `.git/hooks/aireceipts-pre-push`) and have the existing hook **execute**
@@ -164,7 +163,7 @@ dispatcher. It tolerates being run with stdin closed.
 ### Optional: publish a durable receipt page
 
 ```sh
-npx aireceipts-cli pr --post --artifact
+aireceipts pr --post --artifact
 ```
 
 `--artifact` (requires `--post`) additionally writes a self-contained
@@ -197,8 +196,9 @@ who viewed which receipt.
 Put one of these callers under `.github/workflows/`.
 
 **Recommended — self-contained, npm-native**
-([`adopt/pr-check-caller.yml`](https://github.com/anandgupta42/receipts/blob/main/docs/adopt/pr-check-caller.yml)). Use this when your org restricts third-party reusable workflows, or when you
-prefer a self-contained job. Commit it as `.github/workflows/aireceipts.yml`:
+([`adopt/pr-check-caller.yml`](https://github.com/mtcarlone/aireceipts/blob/main/docs/adopt/pr-check-caller.yml)). Use this when you
+prefer a self-contained job. Commit it as `.github/workflows/aireceipts.yml` (or
+`pr-receipt-check.yml` — the filename is yours):
 
 ```yaml
 name: aireceipts
@@ -213,28 +213,18 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - run: npx -y aireceipts-cli@latest pr-check
+      - run: npm install -g github:mtcarlone/aireceipts
+      - run: aireceipts pr-check
         continue-on-error: ${{ vars.AIRECEIPTS_REQUIRE_PR_RECEIPT != 'true' || github.event.pull_request.head.repo.full_name != github.repository }}
         env:
           GH_TOKEN: ${{ github.token }}
           AIRECEIPTS_REQUIRE_PR_RECEIPT: ${{ vars.AIRECEIPTS_REQUIRE_PR_RECEIPT }}
 ```
 
-**Reusable workflow**
-([`adopt/pr-receipt-check-caller.yml`](https://github.com/anandgupta42/receipts/blob/main/docs/adopt/pr-receipt-check-caller.yml)). Use this when your org allows third-party reusable workflows and you want the
-check logic to track upstream via `@latest`. Commit it as
-`.github/workflows/pr-receipt-check.yml`:
-
-```yaml
-name: pr-receipt-check
-on: [pull_request]
-permissions:
-  contents: read
-  pull-requests: write
-jobs:
-  check:
-    uses: anandgupta42/receipts/.github/workflows/pr-receipt-check.yml@latest
-```
+> The reusable-workflow caller (`uses: anandgupta42/receipts/…@latest`) is gone. It ran
+> upstream's workflow against your PRs, and that workflow now builds the renderer from its
+> own repo's source, so the `uses:` form cannot work here (SPEC-0104). The self-contained
+> caller above is the only one.
 
 ### Step 2 — Commit the local producer hooks
 
@@ -242,7 +232,7 @@ Add the hook for each coding agent the repo uses.
 
 #### Claude Code
 
-Commit `.claude/settings.json` ([template](https://github.com/anandgupta42/receipts/blob/main/docs/adopt/claude-settings.json)):
+Commit `.claude/settings.json` ([template](https://github.com/mtcarlone/aireceipts/blob/main/docs/adopt/claude-settings.json)):
 The `|| true` matters: the CLI itself exits 0 on every path, but if `npx` cannot even
 fetch or start it (registry outage, cold cache timeout), the hook must still succeed —
 a receipt is never worth blocking a push.
@@ -256,7 +246,7 @@ a receipt is never worth blocking a push.
         "hooks": [
           {
             "type": "command",
-            "command": "npx -y aireceipts-cli@latest hook pre-push || true",
+            "command": "aireceipts hook pre-push || true",
             "timeout": 60
           }
         ]
@@ -268,7 +258,7 @@ a receipt is never worth blocking a push.
 
 #### Codex
 
-Commit `.codex/hooks.json` ([template](https://github.com/anandgupta42/receipts/blob/main/docs/adopt/codex-hooks.json)) with the same command:
+Commit `.codex/hooks.json` ([template](https://github.com/mtcarlone/aireceipts/blob/main/docs/adopt/codex-hooks.json)) with the same command:
 
 ```json
 {
@@ -279,7 +269,7 @@ Commit `.codex/hooks.json` ([template](https://github.com/anandgupta42/receipts/
         "hooks": [
           {
             "type": "command",
-            "command": "npx -y aireceipts-cli@latest hook pre-push || true",
+            "command": "aireceipts hook pre-push || true",
             "timeout": 60
           }
         ]
@@ -300,20 +290,20 @@ and keep the same working directory; output redirections are ignored and the hoo
 
 Add this second producer path to `AGENTS.md`:
 
-> Before you finish a PR-producing task, run `npx aireceipts-cli pr --post` from the repo worktree and include any failure message in the handoff.
+> Before you finish a PR-producing task, run `aireceipts pr --post` from the repo worktree and include any failure message in the handoff.
 
 ### Step 4 — Tell contributors
 
 Add one line to `CONTRIBUTING.md`:
 
-> After opening or updating a PR, run `npx aireceipts-cli pr --post` to attach your build receipt.
+> After opening or updating a PR, run `aireceipts pr --post` to attach your build receipt.
 
 The workflow is the reader/poster; the local agent hook is the producer. The workflow
 alone is a no-op until a branch carries `refs/aireceipts/<slug>`, produced by one of the
 hooks above or manually with:
 
 ```sh
-npx aireceipts-cli pr --store ref --push-ref
+aireceipts pr --store ref --push-ref
 ```
 
 The ref's internal producer/CI payload remains
@@ -366,7 +356,7 @@ or `.codex/hooks.json` hook entry.
   supported agent-run `git push`. For this repo's own contributors, the older
   `.githooks/pre-push` path still
   exists behind `npm run setup:hooks`. Either way a contributor can still just run
-  `npx aireceipts-cli pr --post`. Each layer is opt-in and notice-only until turned on.
+  `aireceipts pr --post`. Each layer is opt-in and notice-only until turned on.
 
 The two workflow variants above (self-contained npm-native, or the reusable workflow)
 are the reader/poster half of this; the enforcement and seamless tiers apply to either.
@@ -404,6 +394,25 @@ decision record is [SPEC-0052](../specs/SPEC-0052-github-app-deferral.md).
   with the explicit line `not proven savings`; it is not a savings floor or
   ceiling.
 
+## Why a receipt can look stale on a PR that changes the renderer
+
+The receipt ref stores **structured data only** — `schemaVersion`, `bodyInput`, `extras`
+(`src/pr/payload.ts`). The rendered text, including the footer, is produced at render time
+from the code in the repo.
+
+CI renders it from `github.event.pull_request.base.sha` — the **base branch**, not your
+branch (`.github/workflows/pr-receipt-check.yml`). That is deliberate: a PR must not be able
+to edit the renderer, the sanitizer, or the verdict script that judges it (SPEC-0104 R3).
+
+The visible consequence: **if your PR changes the renderer, the receipt posted on it is
+rendered by the old renderer.** You will see the base branch's output — old footer, old
+branding, old layout — while your local `aireceipts pr` shows the new output. Neither is
+wrong, and it corrects itself the moment the PR merges and becomes the base for the next
+one.
+
+If the two disagree in a way that surprises you, check whether your branch touched
+`src/pr/body.ts`, `src/receipt/**`, or `src/receipt/branding.ts` before assuming a bug.
+
 ## How sessions are matched to a PR
 
 Auto-selection (no `--session`) credits every session that can be tied to the branch,
@@ -422,7 +431,7 @@ conservatively:
 Zero credited sessions → `aireceipts pr` refuses to guess and asks for `--session <id>`.
 One selector is an exact override; two or more are additive to this auto set.
 The `cwd`/branch/SHA signals used for matching are attribution-only: they never enter
-the rendered receipt, `--json`/`--csv`, or telemetry.
+the rendered receipt or `--json`/`--csv`.
 
 Child rollups use true interval intersection, not endpoint containment: a
 child is included whole when `child.start <= parent.end` and

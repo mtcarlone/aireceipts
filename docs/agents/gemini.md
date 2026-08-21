@@ -21,23 +21,22 @@ Gemini CLI itself; aireceipts only reads them.
 ## Quick start
 
 ```sh
-npx aireceipts-cli            # receipt for your newest session
-npx aireceipts-cli --list     # Gemini sessions appear alongside other agents
+aireceipts            # receipt for your newest session
+aireceipts --list     # Gemini sessions appear alongside other agents
 ```
 
 ## Integration
 
-- **Exact snippets:** `npx aireceipts-cli integrations` (recipes list).
+- **Exact snippets:** `aireceipts integrations` (recipes list).
 - No hook/statusline surface exists for Gemini CLI; the CLI and the PR command
   are the integration points.
 
 ## Receipts on your PRs
 
-`npx aireceipts-cli pr --post` attributes Gemini sessions under the same
+`aireceipts pr --post` attributes Gemini sessions under the same
 conservative branch rules as every agent — [how](../pr-receipts.md).
 
 ## Privacy
 
 Read-only, local. Transcripts never leave your machine; pricing a receipt needs no
 network — it uses bundled, cited price tables ([what a receipt proves](../trust.md)).
-Anonymous, opt-out usage telemetry is the one exception (`AIRECEIPTS_TELEMETRY=off`).

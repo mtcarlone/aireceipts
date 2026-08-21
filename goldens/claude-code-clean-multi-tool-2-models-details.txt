@@ -34,6 +34,6 @@ BY MODEL
 claude-opus-4-8....................87% · ≥ $0.1637
 claude-sonnet-5....................13% · ≥ $0.0129
 - - - - - - - - - - - - - - - - - - - - - - - - -
-                npx aireceipts-cli                
-         github.com/anandgupta42/receipts         
+       npm i -g github:mtcarlone/aireceipts       
+         github.com/mtcarlone/aireceipts          
 - - - - - - - - - - - - - - - - - - - - - - - - -

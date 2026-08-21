@@ -28,8 +28,7 @@ every claim against the code:
 - Every factual claim maps to code (`file:line`) or a test; overclaims are findings
   (I3: docs never promise more than the code does — "never/always/zero" claims get
   special scrutiny).
-- Parity surfaces verified: docs/telemetry.md ↔ zod schemas (the SPEC-0002 test),
-  docs/json-schema.md ↔ schema when it exists, help text ↔ args.ts.
+- Parity surfaces verified: docs/json-schema.md ↔ schema when it exists, help text ↔ args.ts.
 - Stale references: renamed flags, removed commands, dead links, version drift.
 
 ## Consolidate, fix, record

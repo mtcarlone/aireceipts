@@ -2,9 +2,9 @@
 //   `pr-render-ref <branch> <head-repo-url>` — fetch the branch's receipt ref from the PR
 //       head repo, validate + sanitize, print the comment body (the CI path).
 //   `pr-render-ref`  (no args) — read a payload JSON on stdin and render it (local/debug).
-// Hidden (no help entry): the reusable workflow invokes it as
-// `npx aireceipts-cli@latest pr-render-ref <branch> <url>`, then posts the sanitized body
-// in a separate audited step with the token. Invalid/hostile input exits non-zero with
+// Hidden (no help entry): the pr-receipt-check workflow builds this CLI from source and
+// invokes it as `node dist/cli.js pr-render-ref <branch> <url>`, then posts the sanitized
+// body in a separate audited step with the token. Invalid/hostile input exits non-zero with
 // nothing on stdout (CI treats that as "no receipt"). Generation stays local (I1/I4).
 import { fetchReceiptRef, readReceiptRef } from "../../pr/store.js";
 import { fetchAndRenderReceipt, renderReceiptPayload } from "../../pr/postRef.js";

@@ -17,6 +17,6 @@ same tokens on gemini-2.5-flash-lite.....≥ $0.0006
   (76% lower observable floor)
   (arithmetic, not a prediction)
 - - - - - - - - - - - - - - - - - - - - - - - - -
-                npx aireceipts-cli                
-         github.com/anandgupta42/receipts         
+       npm i -g github:mtcarlone/aireceipts       
+         github.com/mtcarlone/aireceipts          
 - - - - - - - - - - - - - - - - - - - - - - - - -

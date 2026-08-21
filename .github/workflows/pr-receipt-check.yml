@@ -7,51 +7,59 @@
 # Enforcement skips branches matching AIRECEIPTS_RECEIPT_EXEMPT_GLOBS (default `release/*`):
 # release checkouts have no capturable agent session, so no receipt is expected there.
 #
-# TRUST BOUNDARY (Codex review). The untrusted, mutable `@latest` npm package renders in a
-# SEPARATE JOB (`render`) that has NO write token and only `contents: read`; its output
-# crosses to the privileged `post` job as a DATA-ONLY artifact. The `post` job starts from a
-# fresh checkout + clean runner, so nothing the package did (workspace edits, $GITHUB_PATH)
-# can reach the write token. Nothing unvalidated is posted: the payload is schema-validated
-# + sanitized (src/pr/sanitize.ts) before render, and `post` re-verifies the receipt marker.
+# TRUST BOUNDARY (SPEC-0104). The renderer is built FROM THIS REPO'S SOURCE at the PR's
+# BASE sha — never a published npm package, never another repo's `main`. Two properties are
+# kept distinct and both matter:
+#   1. CODE PROVENANCE — every line executed here is code that merged into this repo's base
+#      branch and passed review. The PR's own head is never checked out or run, so a PR
+#      cannot alter the renderer, the sanitizer, or the verdict script that judges it.
+#   2. PAYLOAD TRUST — the receipt payload still arrives from the PR HEAD repo (possibly a
+#      fork) and is still untrusted. It is schema-validated + sanitized (src/pr/sanitize.ts)
+#      before render, `render` holds NO write token (`contents: read`), its output crosses
+#      to `post` as a DATA-ONLY artifact, and `post` re-verifies the receipt marker before
+#      posting. That split is unchanged from the design this replaces.
+# Property 1 is what changed: it used to rest on "the npm package is isolated from the
+# token", which required trusting an upstream publisher this fork does not control.
 name: pr-receipt-check
 
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-  # SPEC-0030 R3 — reusable: other repos adopt with a 3-line caller.
-  workflow_call: {}
 
 permissions:
   contents: read
 
 jobs:
-  # 1. RENDER — untrusted @latest, NO write token, isolated runner. Fetches the branch's
-  #    receipt ref from the PR head repo and renders the sanitized body; uploads it ONLY if
-  #    it is a genuine receipt (marker-prefixed), so an @latest predating pr-render-ref (it
-  #    would run its default command) can't smuggle a bogus artifact downstream.
+  # 1. RENDER — this repo's base-sha source, built here, NO write token, isolated runner.
+  #    Fetches the branch's receipt ref from the PR head repo and renders the sanitized
+  #    body; uploads it ONLY if it is a genuine receipt (marker-prefixed), so a render that
+  #    produced anything else can't smuggle a bogus artifact downstream.
   render:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    env:
-      AIRECEIPTS_TELEMETRY: "off"
-      DO_NOT_TRACK: "1"
     steps:
+      # BASE sha, not the PR merge commit: the PR under test must not be able to modify
+      # the renderer or the sanitizer that inspects its own payload.
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
-          repository: anandgupta42/receipts
-          ref: main
+          ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
+          cache: npm
+      - name: Build the CLI from source
+        run: |
+          npm ci
+          npm run build
       - name: Render the receipt from the branch ref (no write token)
         env:
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
           HEAD_REPO_URL: ${{ github.event.pull_request.head.repo.clone_url }}
         run: |
           set -uo pipefail
-          npx -y aireceipts-cli@latest pr-render-ref "$HEAD_REF" "$HEAD_REPO_URL" > "$RUNNER_TEMP/out.md" 2>/dev/null || true
+          node dist/cli.js pr-render-ref "$HEAD_REF" "$HEAD_REPO_URL" > "$RUNNER_TEMP/out.md" 2>/dev/null || true
           if [ -s "$RUNNER_TEMP/out.md" ] && head -c 64 "$RUNNER_TEMP/out.md" | grep -qF '<!-- aireceipts-dogfood -->'; then
             cp "$RUNNER_TEMP/out.md" receipt-body.md
           fi
@@ -71,14 +79,14 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    env:
-      AIRECEIPTS_TELEMETRY: "off"
-      DO_NOT_TRACK: "1"
     steps:
+      # BASE sha again: this job holds the write token and runs check-pr-receipt.mjs, the
+      # script that decides pass/fail. A PR must not be able to edit its own judge.
+      # No npm ci — check-pr-receipt.mjs imports only node:fs.
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
-          repository: anandgupta42/receipts
-          ref: main
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "22"
@@ -132,11 +140,11 @@ jobs:
               echo "aireceipts receipt posted from the branch's receipt ref."
               ;;
             missing-required)
-              echo "::error::No aireceipts receipt for this PR. Enable the pre-push hook (\`npm run setup:hooks\`) or run \`npx aireceipts-cli pr --post\`, then rerun."
+              echo "::error::No aireceipts receipt for this PR. Enable the pre-push hook (\`npm run setup:hooks\`) or run \`aireceipts pr --post\`, then rerun."
               exit 1
               ;;
             missing-notice)
-              echo "::notice::No aireceipts receipt for this PR yet. Enable the pre-push hook (\`npm run setup:hooks\`) to attach one on every push, or run \`npx aireceipts-cli pr --post\`."
+              echo "::notice::No aireceipts receipt for this PR yet. Enable the pre-push hook (\`npm run setup:hooks\`) to attach one on every push, or run \`aireceipts pr --post\`."
               ;;
             *)
               echo "::error::Unexpected pr receipt verdict."

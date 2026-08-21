@@ -141,7 +141,7 @@ async function missingVerdict(ctx: CommandContext, resolved: ResolvedContext, de
   if (resolved.requireSameRepo && resolved.sameRepo && !isExemptRef(resolved.headRef, resolved.exemptGlobs)) {
     ctx.stdout.write("missing-required\n");
     ctx.stderr.write("pr-check: receipt comment missing for this same-repo PR.\n");
-    ctx.stderr.write("Run `npx aireceipts-cli pr --post` locally and rerun this check, or run `npx aireceipts-cli pr --store ref --push-ref` and push again.\n");
+    ctx.stderr.write("Run `aireceipts pr --post` locally and rerun this check, or run `aireceipts pr --store ref --push-ref` and push again.\n");
     return 1;
   }
 

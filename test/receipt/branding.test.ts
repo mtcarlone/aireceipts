@@ -7,8 +7,12 @@ describe("SPEC-0078 R2 canonical receipt identity", () => {
     const pkg = JSON.parse(readFileSync("package.json", "utf8")) as { repository: { url: string } };
     const normalized = new URL(pkg.repository.url.replace(/^git\+/, "").replace(/\.git$/, "")).href.replace(/\/$/, "");
     expect(normalized).toBe(REPOSITORY_URL);
-    expect(REPOSITORY_DISPLAY).toBe("github.com/anandgupta42/receipts");
-    expect(INSTALL_FOOTER_TEXT).toBe("npx aireceipts-cli");
+    expect(REPOSITORY_DISPLAY).toBe("github.com/mtcarlone/aireceipts");
+    // SPEC-0103 R6 — the receipt's install call-to-action. It used to read
+    // `npx aireceipts-cli`, i.e. every receipt this fork printed advertised installing
+    // UPSTREAM's package. This fork installs from git.
+    expect(INSTALL_FOOTER_TEXT).toBe("npm i -g github:mtcarlone/aireceipts");
+    expect(INSTALL_FOOTER_TEXT).not.toContain("npx");
     expect(PR_ATTRIBUTION_LINE).toContain(REPOSITORY_URL);
   });
 });

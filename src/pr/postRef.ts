@@ -1,9 +1,12 @@
 // SPEC-0066 R1/R3 — the CI RENDER path (no write token): fetch a branch's receipt ref
 // from the PR head repo, validate + sanitize the untrusted payload, and render the comment
-// body. The workflow runs this via `npx aireceipts-cli@latest pr-render-ref` WITHOUT
-// GITHUB_TOKEN, then posts the sanitized body in a separate audited step — so a mutable
-// npm package never holds the write token (Codex trust-boundary review). Generation stays
-// local (I1/I4); this only re-renders what the producer already computed.
+// body. The workflow runs this via `pr-render-ref` WITHOUT GITHUB_TOKEN, then posts the
+// sanitized body in a separate audited step — so the job that renders an UNTRUSTED payload
+// never holds the write token (Codex trust-boundary review). Since SPEC-0104 the renderer
+// is built from this repo's base-sha source rather than a mutable npm package, so code
+// provenance and payload trust are now separate concerns; this split still covers the
+// payload half. Generation stays local (I1/I4); this only re-renders what the producer
+// already computed.
 import { renderPrBody } from "./body.js";
 import { deserializePrReceipt, preRenderedDollarViolation, sanitizePrReceiptPayload } from "./sanitize.js";
 import { receiptRefSlug } from "./payloadTypes.js";

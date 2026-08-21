@@ -32,10 +32,8 @@ describe("--mini fail-safe (R6)", () => {
     const emptyHome = mkdtempSync(join(tmpdir(), "aireceipts-empty-home-"));
     const savedHome = process.env.HOME;
     const savedUserProfile = process.env.USERPROFILE;
-    const savedTelemetry = process.env.AIRECEIPTS_TELEMETRY;
     process.env.HOME = emptyHome;
     process.env.USERPROFILE = emptyHome;
-    process.env.AIRECEIPTS_TELEMETRY = "off";
     try {
       const code = await main(["--mini"]);
       expect(code).toBe(0);
@@ -43,8 +41,6 @@ describe("--mini fail-safe (R6)", () => {
       process.env.HOME = savedHome;
       if (savedUserProfile === undefined) delete process.env.USERPROFILE;
       else process.env.USERPROFILE = savedUserProfile;
-      if (savedTelemetry === undefined) delete process.env.AIRECEIPTS_TELEMETRY;
-      else process.env.AIRECEIPTS_TELEMETRY = savedTelemetry;
     }
   });
 });
@@ -57,7 +53,7 @@ describe("install-hook consent on EOF / no TTY (R1)", () => {
       input: "",
       timeout: 30_000,
       encoding: "utf8",
-      env: { ...process.env, CLAUDE_CONFIG_DIR: dir, AIRECEIPTS_TELEMETRY: "off" },
+      env: { ...process.env, CLAUDE_CONFIG_DIR: dir },
     });
     expect(res.error).toBeUndefined(); // no timeout kill => did not hang
     expect(res.status).toBe(0);

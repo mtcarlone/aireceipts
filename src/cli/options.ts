@@ -29,20 +29,14 @@ export interface CliOptions {
   readonly template?: string;
   /** SPEC-0013: distinct-session recurrence threshold for standing-rule suggestions. */
   readonly handoffThreshold?: number;
-  /** SPEC-0015: print the exact benchmark payload without prompting or sending. */
-  readonly dryRun: boolean;
   /** SPEC-0019: `aireceipts pr --post` posts the receipt comment. */
   readonly post: boolean;
   /** SPEC-0019 compatibility scalar: populated only when exactly one `--session` is present. */
   readonly prSession?: string;
   /** Issue #234: every `aireceipts pr --session <id>` occurrence, in argv order. */
   readonly prSessions: readonly string[];
-  /** SPEC-0027: `aireceipts pr --post --artifact` publishes the HTML receipt artifact. */
-  readonly artifact: boolean;
   /** SPEC-0026 R5: `aireceipts pr --no-details` omits the collapsed full-receipts section. */
   readonly noDetails: boolean;
-  /** SPEC-0035 R5: `aireceipts pr --post --artifact --share` prints share intent URLs to stderr. */
-  readonly share: boolean;
   /** SPEC-0065 R1: `aireceipts pr --store <comment|ref>` — where the receipt is persisted; default `comment`. */
   readonly store?: "comment" | "ref";
   /** SPEC-0065 R2: `aireceipts pr --store ref --push-ref` also pushes the written ref to `origin`. */
@@ -66,7 +60,6 @@ export interface CliOptions {
   // Command-selecting boolean flags (consumed by the registry, not the commands):
   readonly help: boolean;
   readonly methodology: boolean;
-  readonly telemetryShow: boolean;
   readonly quota: boolean;
   readonly checkBudget: boolean;
   readonly list: boolean;
@@ -80,8 +73,6 @@ export interface CliOptions {
   readonly format?: string;
   /** SPEC-0075 R1: `aireceipts statusline --cwd <path>` — scope disk fallback to one cwd. */
   readonly cwd?: string;
-  /** SPEC-0070 R1: `aireceipts pr --samosa` opts the tip link back onto the PR comment + artifact (off by default). */
-  readonly samosa: boolean;
 }
 
 /** Value-consuming flags: `--theme dark`, `-o out.svg`. Anything else is a boolean flag or positional. */
@@ -91,7 +82,6 @@ export function parseOptions(argv: string[]): CliOptions {
   let handoff = false;
   let help = false;
   let methodology = false;
-  let telemetryShow = false;
   let quota = false;
   let template: string | undefined;
   let handoffThreshold: number | undefined;
@@ -100,7 +90,6 @@ export function parseOptions(argv: string[]): CliOptions {
   let demo = false;
   let details = false;
   let csvMode: "session" | "tool" | undefined;
-  let dryRun = false;
   let checkBudget = false;
   let byProject = false;
   let since: string | undefined;
@@ -110,9 +99,7 @@ export function parseOptions(argv: string[]): CliOptions {
   let output: string | undefined;
   let post = false;
   const prSessions: string[] = [];
-  let artifact = false;
   let noDetails = false;
-  let share = false;
   let store: "comment" | "ref" | undefined;
   let pushRef = false;
   let prBaseRepo: string | undefined;
@@ -125,7 +112,6 @@ export function parseOptions(argv: string[]): CliOptions {
   let outDir: string | undefined;
   let format: string | undefined;
   let cwd: string | undefined;
-  let samosa = false;
   const positional: string[] = [];
 
   for (let i = 0; i < argv.length; i++) {
@@ -136,8 +122,6 @@ export function parseOptions(argv: string[]): CliOptions {
       list = true;
     } else if (arg === "--handoff") {
       handoff = true;
-    } else if (arg === "--telemetry-show") {
-      telemetryShow = true;
     } else if (arg === "--methodology") {
       methodology = true;
     } else if (arg === "--quota") {
@@ -156,8 +140,6 @@ export function parseOptions(argv: string[]): CliOptions {
       csvMode = "session";
     } else if (arg === "--csv=tool") {
       csvMode = "tool";
-    } else if (arg === "--dry-run") {
-      dryRun = true;
     } else if (arg === "--check-budget") {
       checkBudget = true;
     } else if (arg === "--by-project") {
@@ -168,12 +150,8 @@ export function parseOptions(argv: string[]): CliOptions {
       since = arg.slice("--since=".length);
     } else if (arg === "--post") {
       post = true;
-    } else if (arg === "--artifact") {
-      artifact = true;
     } else if (arg === "--no-details") {
       noDetails = true;
-    } else if (arg === "--share") {
-      share = true;
     } else if (arg === "--store") {
       const value = argv[++i];
       if (value !== "comment" && value !== "ref") {
@@ -256,8 +234,6 @@ export function parseOptions(argv: string[]): CliOptions {
       demo = true;
     } else if (arg === "--details") {
       details = true;
-    } else if (arg === "--samosa") {
-      samosa = true;
     } else {
       positional.push(arg);
     }
@@ -275,13 +251,10 @@ export function parseOptions(argv: string[]): CliOptions {
     byProject,
     template,
     handoffThreshold,
-    dryRun,
     post,
     prSession: prSessions.length === 1 ? prSessions[0] : undefined,
     prSessions,
-    artifact,
     noDetails,
-    share,
     store,
     pushRef,
     prBaseRepo,
@@ -294,7 +267,6 @@ export function parseOptions(argv: string[]): CliOptions {
     outDir,
     help,
     methodology,
-    telemetryShow,
     quota,
     checkBudget,
     list,
@@ -305,6 +277,5 @@ export function parseOptions(argv: string[]): CliOptions {
     details,
     format,
     cwd,
-    samosa,
   };
 }

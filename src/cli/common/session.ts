@@ -1,5 +1,5 @@
-// SPEC-0018 R7: session-resolution helpers shared by the receipt/handoff/mini/
-// benchmark commands, under common ownership. Moved verbatim from the pre-refactor
+// SPEC-0018 R7: session-resolution helpers shared by the receipt/handoff/mini
+// commands, under common ownership. Moved verbatim from the pre-refactor
 // CLI dispatcher — selector logic still delegates to the parse layer's
 // `listFullSessions`/`selectSummary`/`newestSession`; nothing is reimplemented.
 import { anyDetected, listFullSessions, listSessions, loadSession, rootsHint, selectSummary } from "../../index.js";

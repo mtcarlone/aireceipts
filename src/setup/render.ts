@@ -36,8 +36,8 @@ export function renderSetupReport(report: SetupReport, noSessionMessage?: string
     lines.push(noSessionMessage ?? "no agent session data detected.");
     lines.push("");
     lines.push("Next");
-    lines.push("  Run a supported agent session, then run `npx aireceipts-cli setup` again.");
-    lines.push("  See integration recipes with `npx aireceipts-cli integrations`.");
+    lines.push("  Run a supported agent session, then run `aireceipts setup` again.");
+    lines.push("  See integration recipes with `aireceipts integrations`.");
     return lines.join("\n");
   }
 
@@ -109,10 +109,10 @@ export function renderSetupReport(report: SetupReport, noSessionMessage?: string
 
   lines.push("");
   lines.push("Next");
-  lines.push("  npx aireceipts-cli");
-  lines.push("  npx aireceipts-cli week");
-  lines.push("  npx aireceipts-cli integrations");
-  lines.push("  npx aireceipts-cli install-hook");
+  lines.push("  aireceipts");
+  lines.push("  aireceipts week");
+  lines.push("  aireceipts integrations");
+  lines.push("  aireceipts install-hook");
 
   return lines.join("\n");
 }
@@ -127,7 +127,7 @@ export function renderIntegrationMatrix(recipes: readonly IntegrationRecipe[] = 
     lines.push(`  ${row("Network", recipe.network)}`);
     lines.push("");
   }
-  lines.push(`Details: npx aireceipts-cli integrations <${INTEGRATION_TARGETS.join("|")}>`);
+  lines.push(`Details: aireceipts integrations <${INTEGRATION_TARGETS.join("|")}>`);
   return lines.join("\n");
 }
 

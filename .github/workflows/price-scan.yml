@@ -1,8 +1,10 @@
 name: Price scan
 
+# SPEC-0105 R5 — manual dispatch only. This is the ONE external dependency this fork
+# keeps: it PULLS a public price dataset to detect drift against data/prices/** and sends
+# nothing about the user or their sessions. The daily cron is gone — a scheduled job that
+# files issues is infrastructure; running it when you want to know is a tool.
 on:
-  schedule:
-    - cron: "43 7 * * *"
   workflow_dispatch: {}
 
 permissions:

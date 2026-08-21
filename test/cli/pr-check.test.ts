@@ -36,15 +36,7 @@ function fakeContext(argv: string[], env: NodeJS.ProcessEnv): { ctx: CommandCont
     now: () => 0,
     fs: { writeFile: async () => {} },
     prompt: async () => false,
-    telemetry: {
-      showPayload: () => ({ enabled: false, events: [] }),
-      noteReceiptGenerated: async () => {},
-      recordExportGenerated: () => {},
-      recordPrFlowCompleted: () => {},
-      recordHookConfigured: () => {},
-      recordIntegrationSurfaceRendered: () => {},
-      noteMilestone: async () => {},
-    },
+    stats: { noteReceiptGenerated: async () => {} },
     renderHelp: () => "",
   } as unknown as CommandContext;
   return { ctx, out: () => out, err: () => err };
@@ -327,7 +319,6 @@ describe("SPEC-0064 pr-check", () => {
       bodyInput: { contributors: [], excludedCount: 0 },
       extras: {
         details: [{ label: "[x](javascript:alert(1))", row: [], text: "```hostile```" }],
-        artifactLink: { fileName: "p.html", url: "javascript:alert(1)" },
       },
     };
     const json = serializePrReceipt(payload);

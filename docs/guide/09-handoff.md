@@ -24,7 +24,7 @@ FLAGGED PATTERN COST.......................≈ $0.07
 covers: 6 turns · 5 tool calls · 0 compactions · 1 flagged-pattern line
 ```
 
-![Historical terminal recording of a synthetic handoff. It predates the current flagged-pattern-cost and lower-bound notation.](../../site/assets/waste-handoff.gif)
+![Historical terminal recording of a synthetic handoff. It predates the current flagged-pattern-cost and lower-bound notation.](../assets/waste-handoff.gif)
 
 The block opens with the session's state — agent, when, how long, which models,
 its observable Standard-API floor, how many turns and tool calls (plus a

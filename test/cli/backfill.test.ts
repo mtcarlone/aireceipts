@@ -17,8 +17,6 @@ import { backfillJsonSchema } from "../../src/receipt/exportSchema.js";
 import { buildReceiptModel } from "../../src/receipt/model.js";
 import { renderReceipt } from "../../src/receipt/render.js";
 import { loadById } from "../../src/parse/load.js";
-import { toCommandTelemetry } from "../../src/telemetry/helpers.js";
-import { COMMAND_VALUES, EXPORT_FORMAT_VALUES, EXPORT_SURFACE_VALUES } from "../../src/telemetry/schemas.js";
 import type { AgentSource, Session, SessionSummary, TokenUsage, Turn } from "../../src/parse/types.js";
 
 const NOW = Date.UTC(2026, 5, 15, 12, 0, 0);
@@ -54,19 +52,10 @@ function summaryOf(s: Session, extra: Partial<SessionSummary> = {}): SessionSumm
   };
 }
 
-interface ExportEvent {
-  surface: string;
-  format: string;
-  wroteFile: boolean;
-  result: string;
-}
-
 function fakeContext(argv: string[], opts: { realFs?: boolean } = {}) {
   let out = "";
   let err = "";
   const writes = new Map<string, string>();
-  const exports: ExportEvent[] = [];
-  const milestones: string[] = [];
   const ctx: CommandContext = {
     options: parseOptions(argv),
     stdin: process.stdin,
@@ -84,22 +73,10 @@ function fakeContext(argv: string[], opts: { realFs?: boolean } = {}) {
       },
     },
     prompt: async () => false,
-    telemetry: {
-      showPayload: () => ({ enabled: false, events: [] }),
-      noteReceiptGenerated: async () => {},
-      recordExportGenerated: (input) => {
-        exports.push(input as unknown as ExportEvent);
-      },
-      recordPrFlowCompleted: () => {},
-      recordHookConfigured: () => {},
-      recordIntegrationSurfaceRendered: () => {},
-      noteMilestone: async (m) => {
-        milestones.push(m);
-      },
-    },
+    stats: { noteReceiptGenerated: async () => {} },
     renderHelp: () => "",
   };
-  return { ctx, out: () => out, err: () => err, writes, exports, milestones };
+  return { ctx, out: () => out, err: () => err, writes };
 }
 
 const s1 = session("newest-session", "claude-code", 1_000_000, NOW - DAY);
@@ -147,23 +124,16 @@ describe("parse — backfill (R1)", () => {
     expect(parseOptions([]).outDir).toBeUndefined();
   });
 
-  it("R9: backfill is a telemetry command value; surface/format enums extended", () => {
-    expect((COMMAND_VALUES as readonly string[]).includes("backfill")).toBe(true);
-    expect(toCommandTelemetry("backfill")).toBe("backfill");
-    expect((EXPORT_SURFACE_VALUES as readonly string[]).includes("backfill")).toBe(true);
-    expect((EXPORT_FORMAT_VALUES as readonly string[]).includes("text")).toBe(true);
-  });
 });
 
 describe("backfill without --out (R2)", () => {
   it("prints a summary, writes nothing, fires no export event", async () => {
-    const { ctx, out, writes, exports } = fakeContext(["backfill"]);
+    const { ctx, out, writes } = fakeContext(["backfill"]);
     expect(await runBackfill(ctx, deps([s1, s2]))).toBe(0);
     expect(out()).toContain("BACKFILL");
     expect(out()).toContain("Sessions discovered");
     expect(out()).toContain("dry run");
     expect(writes.size).toBe(0);
-    expect(exports).toEqual([]);
   });
 
   it("R7: never loads a transcript on a dry run and labels the figure 'Known unreadable'", async () => {
@@ -180,7 +150,7 @@ describe("backfill without --out (R2)", () => {
   });
 
   it("--json emits a schema-valid, fixed-key-order object and one json export event", async () => {
-    const { ctx, out, writes, exports } = fakeContext(["backfill", "--json"]);
+    const { ctx, out, writes } = fakeContext(["backfill", "--json"]);
     expect(await runBackfill(ctx, deps([s1, s2]))).toBe(0);
     const json = JSON.parse(out());
     expect(Object.keys(json)).toEqual([
@@ -198,20 +168,17 @@ describe("backfill without --out (R2)", () => {
     expect(json.wroteFiles).toBe(false);
     expect(json.sessions.map((s: { fileName: string | null }) => s.fileName)).toEqual([null, null]);
     expect(writes.size).toBe(0);
-    expect(exports).toEqual([{ surface: "backfill", format: "json", wroteFile: false, result: "success" }]);
   });
 
   it("zero sessions: --list's message family, exit 0, no export event; --json stdout stays JSON", async () => {
     const bare = fakeContext(["backfill"]);
     expect(await runBackfill(bare.ctx, deps([]))).toBe(0);
     expect(bare.out()).toMatch(/no agent session data detected|no sessions found/u);
-    expect(bare.exports).toEqual([]);
 
     const json = fakeContext(["backfill", "--json"]);
     expect(await runBackfill(json.ctx, deps([]))).toBe(0);
     expect(json.err()).toMatch(/no agent session data detected|no sessions found/u);
     expect(JSON.parse(json.out()).matchedCount).toBe(0);
-    expect(json.exports).toEqual([]);
   });
 });
 
@@ -228,7 +195,7 @@ describe("backfill --out (R3/R5/R9)", () => {
 
   it("writes one renderer-byte receipt per session plus a marker manifest", async () => {
     const dir = await tempDir();
-    const { ctx, out, writes, exports, milestones } = fakeContext(["backfill", "--out", dir]);
+    const { ctx, out, writes } = fakeContext(["backfill", "--out", dir]);
     expect(await runBackfill(ctx, deps([s1, s2]))).toBe(0);
 
     // I5: EVERY written file is exact renderer bytes + trailing newline.
@@ -242,21 +209,17 @@ describe("backfill --out (R3/R5/R9)", () => {
 
     expect(out()).toContain("Receipts written");
     expect(out()).toContain("Load failures");
-    expect(exports).toEqual([{ surface: "backfill", format: "text", wroteFile: true, result: "success" }]);
-    expect(milestones).toEqual(["first_export"]);
   });
 
   it("zero-match --out: writes nothing (no manifest, no dir), says so, fires no export event", async () => {
     const dir = await tempDir();
     const target = join(dir, "never-created");
     const future = new Date(NOW + DAY).toISOString();
-    const { ctx, out, writes, exports, milestones } = fakeContext(["backfill", "--out", target, "--since", future]);
+    const { ctx, out, writes } = fakeContext(["backfill", "--out", target, "--since", future]);
     expect(await runBackfill(ctx, deps([s1, s2]))).toBe(0);
     expect(writes.size).toBe(0);
     expect((await readdir(dir))).toEqual([]);
     expect(out()).toContain("no sessions matched the filters; nothing written.");
-    expect(exports).toEqual([]);
-    expect(milestones).toEqual([]);
   });
 
   it("R5: an identical re-run reproduces byte-identical files", async () => {
@@ -295,11 +258,10 @@ describe("refuse to clobber (R4)", () => {
   it("refuses a non-empty directory without a marker manifest: exit 1, nothing written, invalid_args", async () => {
     const dir = await tempDir();
     await writeFile(join(dir, "unrelated.txt"), "hands off", "utf8");
-    const { ctx, err, writes, exports } = fakeContext(["backfill", "--out", dir]);
+    const { ctx, err, writes } = fakeContext(["backfill", "--out", dir]);
     expect(await runBackfill(ctx, deps([s1]))).toBe(1);
     expect(err()).toContain("refusing to write");
     expect(writes.size).toBe(0);
-    expect(exports).toEqual([{ surface: "backfill", format: "text", wroteFile: false, result: "invalid_args" }]);
   });
 
   it("refuses when index.txt exists but lacks the marker line", async () => {
@@ -322,11 +284,10 @@ describe("refuse to clobber (R4)", () => {
 
 describe("flag validation and filters (R6)", () => {
   it("rejects an unparseable --since: exit 1, nothing written", async () => {
-    const { ctx, err, writes, exports } = fakeContext(["backfill", "--since", "not-a-date"]);
+    const { ctx, err, writes } = fakeContext(["backfill", "--since", "not-a-date"]);
     expect(await runBackfill(ctx, deps([s1]))).toBe(1);
     expect(err()).toContain("invalid --since");
     expect(writes.size).toBe(0);
-    expect(exports).toEqual([]);
   });
 
   it.each([["0"], ["-3"], ["2.5"], ["abc"]])("rejects --limit %s: exit 1", async (bad) => {

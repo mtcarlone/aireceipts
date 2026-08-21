@@ -39,8 +39,8 @@ aireceipts only reads them. Subagent transcripts nest under
 ## Quick start
 
 ```sh
-npx aireceipts-cli            # receipt for your newest session
-npx aireceipts-cli --list     # pick a specific session
+aireceipts            # receipt for your newest session
+aireceipts --list     # pick a specific session
 ```
 
 ## Always-on options
@@ -49,11 +49,11 @@ npx aireceipts-cli --list     # pick a specific session
   with `uninstall-hook`) — [guide](../guide/03-install-hook.md).
 - **Live statusline:** `aireceipts statusline` in Claude Code's `statusLine`
   config — [setup](../statusline.md).
-- **Exact snippets:** `npx aireceipts-cli integrations claude-code`.
+- **Exact snippets:** `aireceipts integrations claude-code`.
 
 ## Receipts on your PRs
 
-`npx aireceipts-cli pr --post` from your worktree attributes Claude Code
+`aireceipts pr --post` from your worktree attributes Claude Code
 sessions (and their subagents) to the branch and posts the receipt comment —
 [how](../pr-receipts.md).
 
@@ -61,4 +61,3 @@ sessions (and their subagents) to the branch and posts the receipt comment —
 
 Read-only, local. Transcripts never leave your machine; pricing a receipt needs no
 network — it uses bundled, cited price tables ([what a receipt proves](../trust.md)).
-Anonymous, opt-out usage telemetry is the one exception (`AIRECEIPTS_TELEMETRY=off`).

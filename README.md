@@ -1,13 +1,13 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="site/brand/wordmark-dark.svg">
-  <img alt="receipts" src="site/brand/wordmark-light.svg" width="380">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/wordmark-dark.svg">
+  <img alt="receipts" src="docs/brand/wordmark-light.svg" width="380">
 </picture>
 
 **Your AI coding agent used millions of tokens. Here is the observable cost floor.**
 
-[![CI](https://github.com/anandgupta42/receipts/actions/workflows/ci.yml/badge.svg)](https://github.com/anandgupta42/receipts/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/aireceipts-cli.svg)](https://www.npmjs.com/package/aireceipts-cli) [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![CI](https://github.com/mtcarlone/aireceipts/actions/workflows/ci.yml/badge.svg)](https://github.com/mtcarlone/aireceipts/actions/workflows/ci.yml) [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 <a href="https://github.com/anandgupta42/receipts/pull/189#issuecomment-4921391222">
   <img alt="A real aireceipts receipt comment on a merged pull request: three attributed sessions, including a Claude Code orchestrator slice and two Codex helpers. This historical screenshot predates the current lower-bound notation." src="docs/assets/pr-receipt-189.png" width="480">
@@ -28,16 +28,17 @@ transcripts never leave your machine, and a shared receipt carries figures plus 
 session's one-line title (drawn from your opening prompt, truncated) — never your
 diff, file contents, or transcript ([how](docs/pr-receipts.md)).
 
+A **git-installed fork** of [anandgupta42/receipts](https://github.com/anandgupta42/receipts) with telemetry, the hosted site, and third-party infrastructure removed — [what's different](#about-this-fork).
 
 ## Start here — the meter, the receipt, the PR
 
-Try it in ten seconds: `npx aireceipts-cli` — no install, no account (`--demo` shows a bundled example if you have no sessions yet). Then let it run like a cab ride:
+Try it in ten seconds: `npm install -g github:mtcarlone/aireceipts`, then run `aireceipts` — no account, no API key (`--demo` shows a bundled example if you have no sessions yet). Then let it run like a cab ride:
 
 **1 · While the agent works — the meter.** One settings line ([setup](docs/statusline.md))
 pins `aireceipts statusline` under Claude Code's input box — and tmux, starship, or
 PowerShell give Codex and OpenCode the same bar — ticking up as the session runs:
 
-<p align="center"><img alt="Historical terminal recording of an agent session with the aireceipts statusline highlighted. The Standard-API-equivalent floor rises during the run and a Bash loop ×5 flag appears; this recording predates the current ≥ notation. Tokens and waste are reconstructed from the transcript; host-supplied payload fields are simulated." src="site/assets/statusline.gif" width="640"></p>
+<p align="center"><img alt="Historical terminal recording of an agent session with the aireceipts statusline highlighted. The Standard-API-equivalent floor rises during the run and a Bash loop ×5 flag appears; this recording predates the current ≥ notation. Tokens and waste are reconstructed from the transcript; host-supplied payload fields are simulated." src="docs/assets/statusline.gif" width="640"></p>
 
 The line, segment by segment:
 
@@ -55,7 +56,7 @@ When a detector finds a stuck retry loop, a heuristic pattern flag appears right
 on the line; it is evidence to inspect, not a proven savings claim.
 
 
-**2 · When the session ends — the receipt.** `npx aireceipts-cli` prints the itemized
+**2 · When the session ends — the receipt.** `aireceipts` prints the itemized
 receipt — cited floors on priceable tool rows, tokens-only buckets where evidence
 is insufficient, heuristic patterns flagged (loops, context thrash, trivial spans), and the
 cheaper-model line as arithmetic, not a prediction. The exact bytes:
@@ -83,8 +84,8 @@ same tokens on claude-haiku-4-5..........≥ $0.0392
   (78% lower observable floor)
   (arithmetic, not a prediction)
 - - - - - - - - - - - - - - - - - - - - - - - - -
-                npx aireceipts-cli                
-         github.com/anandgupta42/receipts         
+       npm i -g github:mtcarlone/aireceipts       
+         github.com/mtcarlone/aireceipts          
 - - - - - - - - - - - - - - - - - - - - - - - - -
 ```
 
@@ -96,9 +97,9 @@ Every human `≥ $X` is rounded down. Additive spend rows share one adaptive pre
 
 <sub>`pre-edit` is the share of the observable priced floor before the first edit-tool call ([reading a receipt](docs/guide/04-read-a-receipt.md)).</sub>
 
-**3 · When the PR ships — the receipt sticks with it.** `npx aireceipts-cli pr --post`
+**3 · When the PR ships — the receipt sticks with it.** `aireceipts pr --post`
 attaches the observable cost floor of the sessions behind a PR as a comment. Generation stays local; a
-drop-in [CI check](docs/adopt/pr-receipt-check-caller.yml) can require every PR to
+drop-in [CI check](docs/adopt/pr-check-caller.yml) can require every PR to
 carry one — a real one, live:
 [PR #189](https://github.com/anandgupta42/receipts/pull/189#issuecomment-4921391222).
 Want it automatic? A paste-ready
@@ -128,11 +129,12 @@ as a cited price-table PR.
 ## Install — or let your agent do it
 
 ```sh
-npm i -g aireceipts-cli
+npm install -g github:mtcarlone/aireceipts
 ```
 
-No account, no API key. The command is then `aireceipts`; or skip the install
-and prefix any command as `npx aireceipts-cli`. Full walkthrough:
+No account, no API key. The command is then `aireceipts`. Pin a tag or sha in the
+install line for a frozen ref. There is no `npx` shortcut: `aireceipts-cli` on npm is
+upstream's package, a different build than this one. Full walkthrough:
 [getting started](docs/guide/01-getting-started.md).
 
 ### Easiest: let your agent do it
@@ -141,21 +143,22 @@ You already have an AI coding agent. In Claude Code, Codex, or any agent with
 shell access, paste:
 
 ```text
-Read https://raw.githubusercontent.com/anandgupta42/receipts/main/README.md
+Read https://raw.githubusercontent.com/mtcarlone/aireceipts/main/README.md
 and follow the "Instructions for agents" section: install aireceipts globally
 and set up the Claude Code statusline.
 ```
 
-The agent handles the npm install and the settings edit, and shows you a receipt when it's done.
+The agent handles the install and the settings edit, and shows you a receipt when it's done.
 
 #### Instructions for agents
 
 If you are an AI agent asked to install aireceipts, do the following:
 
-1. **Install the CLI globally.** Run `npm install -g aireceipts-cli`, then
-   confirm with `aireceipts --version`. If global installs are not permitted on
-   this machine, fall back to `npx aireceipts-cli` in the steps below and tell
-   the user why.
+1. **Install the CLI globally from git.** Run
+   `npm install -g github:mtcarlone/aireceipts`, then confirm with `aireceipts --version`.
+   Do **not** substitute `aireceipts-cli` from npm — that is a different project's package.
+   If global installs are barred, clone and `npm ci && npm run build`, then use
+   `node <repo>/dist/cli.js` below and tell the user why.
 
 2. **Set up the Claude Code statusline** (skip if Claude Code is not installed,
    and say so). Add a `statusLine` entry to `~/.claude/settings.json`:
@@ -206,7 +209,7 @@ If you are an AI agent asked to install aireceipts, do the following:
 
 <div align="center">
 
-<img alt="Historical terminal recording of a synthetic handoff. Current aireceipts prints FLAGGED PATTERN COST with approximate notation, a not-proven-savings disclaimer, the flagged Bash loop evidence and its fix, and the coverage line; this recording predates that notation." src="site/assets/waste-handoff.gif" width="640">
+<img alt="Historical terminal recording of a synthetic handoff. Current aireceipts prints FLAGGED PATTERN COST with approximate notation, a not-proven-savings disclaimer, the flagged Bash loop evidence and its fix, and the coverage line; this recording predates that notation." src="docs/assets/waste-handoff.gif" width="640">
 
 </div>
 
@@ -215,20 +218,19 @@ If you are an AI agent asked to install aireceipts, do the following:
 Every displayed dollar uses a cited row (vendor URL, observed date, excerpt — checked by CI). Receipts are deterministic and golden-tested. No matching model row means tokens-only; cached reads/writes without a cited applicable rate contribute zero with a caveat. Codex supports deterministic request-level Standard-API floor arithmetic, not an exact invoice: traces omit cache writes, billing/auth route, request/invoice ids, discounts, and credits. Comparisons re-price identical tokens; they never predict. What a
 receipt proves, and what it can't: [docs/trust.md](docs/trust.md) · `aireceipts --methodology`.
 
+## What leaves your machine
 
-## Telemetry
-
-Anonymous diagnostics and usage signals, on by default (in CI too) — error classes,
-duration buckets, parse-failure signatures, feature enums, and coarse buckets. Never
-code, prompts, paths, titles, or dollar amounts. See exactly what a run would send:
-`aireceipts --telemetry-show`. Kill it: `AIRECEIPTS_TELEMETRY=off` or
-`DO_NOT_TRACK=1`. Schema and rationale: [docs/telemetry.md](docs/telemetry.md).
+Nothing, unless you ask. No telemetry, no analytics, no phone-home — and so no opt-out
+flag, because there is nothing to opt out of. The CLI reads transcripts off disk and
+writes to your terminal and to files. Two things reach the network, both only when you
+invoke them: `pr --post` publishes a receipt comment to your PR, and pushing the receipt
+ref does the same for CI. `test/no-telemetry.test.ts` fails the build if anything else
+ever does.
 
 ## Docs
 
 **[User guide](docs/guide/01-getting-started.md)** — get started, every command,
-pricing, troubleshooting ([hosted docs](https://anandgupta42.github.io/receipts/docs/) ·
-[site](https://anandgupta42.github.io/receipts/)). Also: [FAQ](docs/faq.md) ·
+pricing, troubleshooting. Also: [FAQ](docs/faq.md) ·
 [What a receipt proves](docs/trust.md) · [PR receipts](docs/pr-receipts.md) ·
 [JSON schema](docs/json-schema.md) · [statusline](docs/statusline.md).
 
@@ -238,17 +240,20 @@ pricing, troubleshooting ([hosted docs](https://anandgupta42.github.io/receipts/
 Pre-1.0 (`0.x`): **minor** versions may change behavior or output, **patch** versions
 are fixes only. The receipt's byte-stability contract is the compatibility surface — a
 change that breaks it is a **major** bump ([changelog](docs/CHANGELOG.md) ·
-[releases](https://github.com/anandgupta42/receipts/releases)). aireceipts is designed
+[releases](https://github.com/mtcarlone/aireceipts/releases)). aireceipts is designed
 and largely built by AI agents under a spec-driven harness — adversarially validated
 specs, mutation-tested money paths, byte-golden outputs, and PRs that carry the receipt
 of the session that built them ([how and why](docs/internal/harness.md)). Human PRs are
 welcome and run the same gates: [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## About this fork
+
+A fork of [anandgupta42/receipts](https://github.com/anandgupta42/receipts) — **upstream is
+the source of truth for the project**; this fork controls what ships here and when. No
+telemetry, no hosted site, no third-party infrastructure, installed from git rather than npm.
+Rationale and full diff: **[docs/fork.md](docs/fork.md)**. Bugs belong on
+[this repo's tracker](https://github.com/mtcarlone/aireceipts/issues), not upstream's.
+
 ## License
 
 Apache-2.0.
-
-## Buy me a samosa
-
-Every open-source project asks you to buy the maintainer a coffee. Not this one —
-[buy me a samosa](https://anandgupta42.github.io/receipts/samosa.html), and I'll explain.

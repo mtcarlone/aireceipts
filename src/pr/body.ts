@@ -3,8 +3,7 @@
 // marker first (unchanged, so R5's presence check and the gh upsert still find
 // it), then a fenced 50-column receipt with masthead, per-session dotted rows,
 // muted provenance/subagent rows, separate priced/unpriced totals, and the
-// plain closing footer (SPEC-0055: no samosa on the fenced receipt itself —
-// the samosa link lives only in the details section below, via SAMOSA_LINK).
+// plain closing footer.
 import type { TokenUsage } from "../parse/types.js";
 import type { Block } from "../receipt/blocks.js";
 import type { ModelMixEntry, WasteLine } from "../receipt/model.js";
@@ -19,7 +18,6 @@ import { RECEIPT_WIDTH, renderBlockLines } from "../receipt/render.js";
 import type { Role } from "./contributors.js";
 import type { SliceResult } from "./slice.js";
 import type { SubagentRow } from "./rollup.js";
-import { SAMOSA_URL } from "./publish.js";
 
 /** The one marker that identifies aireceipts' PR comment (R2) and the R5 presence check. */
 export const DOGFOOD_MARKER = "<!-- aireceipts-dogfood -->";
@@ -394,7 +392,7 @@ function totalBlocks(input: PrBodyInput, rows: FenceRows): Block[] {
   // SPEC-0026 R4 (round 2) — the route to the full per-tool story, always the
   // last note: point at the details section when one follows, else the command.
   blocks.push(
-    mutedNote(input.detailsBelow === true ? "full receipts + session ids: section below" : "details: npx aireceipts-cli --session <id>"),
+    mutedNote(input.detailsBelow === true ? "full receipts + session ids: section below" : "details: aireceipts --session <id>"),
   );
   return blocks;
 }
@@ -543,30 +541,25 @@ export interface HandoffSectionData {
 
 export interface PrBodyExtras {
   /** SPEC-0027 R3 — present only after a confirmed artifact push. */
-  artifactLink?: { fileName: string; url: string };
   /** SPEC-0026 R5 — per-session full receipts, row order; omitted under `--no-details`. */
   details?: DetailReceipt[];
   /** SPEC-0059 R5 — handoff slip facts; omitted under `--no-details` (index.ts gates it). */
   handoff?: HandoffSectionData;
-  /** SPEC-0070 R2 — opt the `buy me a samosa` tip link back onto the comment; off by default. */
-  samosa?: boolean;
 }
 
 const FENCE = "```";
 
 /** SPEC-0034 R3 — the one place in the comment that renders a link; the fenced receipt stays link-free by nature. */
-const SAMOSA_LINK = `[buy me a samosa](${SAMOSA_URL})`;
 
 /**
  * The `<details>` section, size-capped: the largest prefix of receipts that
  * fits is kept, trailing ones degrade to one-line omission notes; `null` when
  * even all-omitted cannot fit (the caller drops the section). Computed with
  * prefix sums — one pass, no quadratic reassembly. The section ends with the
- * samosa link only when `samosa` is on (SPEC-0034 R3 / SPEC-0070 R2); its fixed
  * length is folded into the frame — and dropped from it when off — so the budget
  * accounting still holds either way.
  */
-function detailsSection(details: DetailReceipt[], budget: number, samosa: boolean): string | null {
+function detailsSection(details: DetailReceipt[], budget: number): string | null {
   // SPEC-0060 R4: the subagent table is part of its session's kept-block, so the
   // size cap either keeps receipt+table or degrades to the omission note whole.
   const kept = details.map((d) => `${d.label}\n\n${FENCE}\n${d.text}\n${FENCE}${d.subagents !== undefined ? `\n\n${d.subagents}` : ""}`);
@@ -579,12 +572,10 @@ function detailsSection(details: DetailReceipt[], budget: number, samosa: boolea
     ...details.map((d) => `| ${d.row.join(" | ")} |`),
   ].join("\n");
   const header = `<details><summary>full receipts (${plural(details.length, "session")})</summary>\n\n${table}`;
-  // SPEC-0070 R2 — the closing tail carries the samosa link (and its blank-line
-  // pair) only when opted in, else the plain `</details>` close. The frame stays a
   // conservative upper bound (as before — it never under-reserves): dropping the
   // link's bytes when off only frees budget, so a receipt can only ever fit more
   // easily, never overflow the comment cap.
-  const closingTail = samosa ? `\n\n${SAMOSA_LINK}\n\n</details>` : `\n\n</details>`;
+  const closingTail = `\n\n</details>`;
   // header + the joined blank line before the first part + the closing tail
   const frame = [...header].length + [...`\n\n${closingTail}`].length + details.length;
   const size = (s: string): number => [...s].length + 1; // +1 for its join newline
@@ -601,7 +592,7 @@ function detailsSection(details: DetailReceipt[], budget: number, samosa: boolea
     keep++;
   }
   const parts = details.map((_, i) => (i < keep ? kept[i] : omitted[i]));
-  const tail = samosa ? [SAMOSA_LINK, "", "</details>"] : ["</details>"];
+  const tail = ["</details>"];
   return [header, "", ...parts, "", ...tail].join("\n");
 }
 
@@ -657,9 +648,7 @@ export function renderPrBodyDetailed(
   input: PrBodyInput,
   extras: PrBodyExtras = {},
 ): { body: string; handoffSectionIncluded: boolean } {
-  const linkLine = extras.artifactLink
-    ? `full receipt: [${extras.artifactLink.fileName}](${extras.artifactLink.url})`
-    : undefined;
+  const linkLine = undefined;
   // Decide the section first against the section-hint fence (the longer of the
   // two hints, so the budget can only be conservative); the fence's hint then
   // states what the FINAL body actually contains — a dropped section must
@@ -673,7 +662,7 @@ export function renderPrBodyDetailed(
       (linkLine === undefined ? 0 : [...linkLine].length + 1) +
       [...PR_ATTRIBUTION_LINE].length + 1 +
       3;
-    section = detailsSection(extras.details, COMMENT_SIZE_CAP - used, extras.samosa === true);
+    section = detailsSection(extras.details, COMMENT_SIZE_CAP - used);
     // SPEC-0059 R5 — a sibling of the full-receipts section, decided against
     // what that section actually consumed (+2: its trailing blank-line join).
     if (section !== null && extras.handoff !== undefined) {

@@ -1,6 +1,6 @@
 // SPEC-0043 R7: `stats` prints local-only counters from ~/.aireceipts/state.json.
 // The counters are a product feature, not telemetry payload fields.
-import { readState } from "../../telemetry/index.js";
+import { readState } from "../../stats/index.js";
 import type { CommandContext, CommandDef } from "../types.js";
 
 function displayDate(firstRunAt: string | undefined): string {

@@ -1,7 +1,7 @@
 // SPEC-0051 — `--demo` renders the bundled sample receipt through the real
 // pipeline: stdout byte-identical to the README-hero golden (colour off),
 // banner on stderr, and the shipped fixture pinned to its source (no drift).
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -9,8 +9,6 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parseOptions } from "../../src/cli/options.js";
 import { command as demoCommand } from "../../src/cli/commands/demo.js";
-import { toCommandTelemetry } from "../../src/telemetry/helpers.js";
-import { COMMAND_VALUES } from "../../src/telemetry/schemas.js";
 import { main } from "../../src/cli/index.js";
 
 const repoRoot = resolve(fileURLToPath(import.meta.url), "../../..");
@@ -26,7 +24,6 @@ async function isolatedHome(prefix: string): Promise<string> {
   const home = await mkdtemp(join(tmpdir(), prefix));
   await mkdir(join(home, ".aireceipts"), { recursive: true });
   // Pre-mark the first-run notice shown so it never pollutes stderr.
-  await writeFile(join(home, ".aireceipts", "telemetry.json"), JSON.stringify({ shown: true }), "utf8");
   return home;
 }
 
@@ -45,15 +42,7 @@ describe("SPEC-0051 --demo", () => {
     expect(await resolveCommand(["--demo"])).toBe("demo");
   });
 
-  it("priority: --telemetry-show --demo still takes the telemetry-show path (no record)", async () => {
-    const { resolveCommand } = await import("../../src/cli/args.js");
-    expect(await resolveCommand(["--telemetry-show", "--demo"])).toBe("telemetry-show");
-  });
 
-  it("R4: demo is a telemetry command value and maps to itself", () => {
-    expect((COMMAND_VALUES as readonly string[]).includes("demo")).toBe(true);
-    expect(toCommandTelemetry("demo")).toBe("demo");
-  });
 
   it("R2: shipped demo fixture is byte-identical to its source (no drift)", async () => {
     const shipped = await readFile(join(repoRoot, "data/demo/clean-multi-tool-2-models.jsonl"));
@@ -67,11 +56,9 @@ describe("SPEC-0051 --demo", () => {
     const savedOut = process.stdout.write.bind(process.stdout);
     const savedErr = process.stderr.write.bind(process.stderr);
     const savedHome = process.env.AIRECEIPTS_HOME;
-    const savedTelemetry = process.env.AIRECEIPTS_TELEMETRY;
     const savedNoColor = process.env.NO_COLOR;
     const home = await isolatedHome("aireceipts-demo-");
     process.env.AIRECEIPTS_HOME = home;
-    process.env.AIRECEIPTS_TELEMETRY = "off";
     process.env.NO_COLOR = "1";
     process.stdout.write = ((s: string) => (outWrites.push(String(s)), true)) as typeof process.stdout.write;
     process.stderr.write = ((s: string) => (errWrites.push(String(s)), true)) as typeof process.stderr.write;
@@ -86,7 +73,6 @@ describe("SPEC-0051 --demo", () => {
       process.stdout.write = savedOut;
       process.stderr.write = savedErr;
       restoreEnv("AIRECEIPTS_HOME", savedHome);
-      restoreEnv("AIRECEIPTS_TELEMETRY", savedTelemetry);
       restoreEnv("NO_COLOR", savedNoColor);
       await rm(home, { recursive: true, force: true });
     }

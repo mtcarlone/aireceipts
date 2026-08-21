@@ -1,6 +1,6 @@
 ---
 name: release
-description: "Cut an aireceipts release: verify the version tag matches the manifest, generate a changelog from conventional commits, and prep for npm publish (human clicks). Use when the user asks to release, cut a version, or publish a new version."
+description: "Cut an aireceipts release: verify the version matches the manifest, generate a changelog from conventional commits, and hand a ready-to-tag SHA to the maintainer. This fork installs from git and does not publish to npm. Use when the user asks to release or cut a version."
 trigger: /release
 ---
 
@@ -24,11 +24,10 @@ the installed `aireceipts` binary runs against a fixture and prints a priced
 receipt**, and goldens/determinism/spec-lint/hygiene hold. A red preflight blocks
 the release — no override, no `--quick` (that mode is explicitly not release-valid).
 
-`release-publish.yml` runs this same preflight itself before `npm publish`, so a
-red SHA cannot ship through the workflow either. Run it here anyway: catching a
-red preflight before the verdict/dispatch dance is cheaper than catching it in
-the publish job, and a SHA you have not seen pass locally is not "ready to
-dispatch".
+There is no publish job to catch a red SHA downstream — this fork does not publish to
+npm (SPEC-0104 R7: `private: true`, and `release-publish.yml` is deleted). The local
+preflight IS the gate. A "release" here is a tagged, verified SHA that consumers install
+from git, so run it and mean it.
 
 ## 1. Preconditions
 
@@ -72,24 +71,19 @@ Nothing else in this file changes.
 
 ## 6. Publish
 
-Prepare the release (version bump, changelog, `AGENTS.md` update) as a PR — the
-tag itself is minted by the workflow's `tag-and-release` job after a successful
-publish, never by hand — then **the maintainer publishes** (AGENTS.md, button 4);
-this skill never runs `npm publish` or dispatches the workflow itself.
+Prepare the release (version bump, changelog, `AGENTS.md` update) as a PR, then **the
+maintainer tags** (AGENTS.md, button 4). This skill never tags and never publishes.
 
 The full mechanics live in **[docs/internal/releasing.md](../../../docs/internal/releasing.md)** —
 read it before handing off. The short version:
 
-- **Routine release (v0.1.1+):** package is `aireceipts-cli`; publishing is the
-  `release-publish.yml` workflow (Actions → Run workflow on `main`, or
-  `gh workflow run release-publish.yml --ref main`). It publishes with provenance
-  via OIDC — **no token** — then its `tag-and-release` job pushes the annotated
-  `vX.Y.Z` tag and creates the GitHub Release with the version's
-  `docs/CHANGELOG.md` section as notes. Preconditions: repo public, CI green on
-  the exact SHA, `package.json.version` bumped, and the changelog section written
-  (a missing section fails the Release job by design).
-- **This skill's job stops at "ready to dispatch":** version bump + changelog +
-  specs flipped + `AGENTS.md` updated + `/review-docs` clean. Then point the
-  maintainer at the runbook and stop.
-- **Never** publish the bare `aireceipts` name (npm blocks it — see the runbook),
-  and never `npm publish` locally for a routine release (loses provenance).
+- **Routine release:** the maintainer pushes an annotated `vX.Y.Z` tag on a green
+  `main` and creates the GitHub Release with that version's `docs/CHANGELOG.md`
+  section as notes. Consumers install from git, so the tag IS the release —
+  `npm i -g github:mtcarlone/aireceipts#vX.Y.Z` pins it.
+  Preconditions: CI green on the exact SHA, `package.json.version` bumped, and the
+  changelog section written.
+- **This skill's job stops at "ready to tag":** version bump + changelog + specs
+  flipped + `AGENTS.md` updated + `/review-docs` clean. Then stop.
+- **Never** run `npm publish`. The package is `private` precisely so an accidental
+  publish cannot collide with, or impersonate, upstream's `aireceipts-cli`.

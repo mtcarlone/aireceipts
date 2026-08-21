@@ -15,9 +15,21 @@ export interface IntegrationRecipe {
   notes: string[];
 }
 
+/**
+ * SPEC-0104 R5 — this fork is not published to npm (`private: true`), so every recipe
+ * invokes a locally installed `aireceipts` binary rather than an npx-against-upstream form.
+ * An `npx` recipe here would install UPSTREAM's package on the adopter's machine, which is
+ * the exact supply-chain coupling this milestone removes. Install once with INSTALL_COMMAND
+ * below; from a clone of this repo, `node dist/cli.js` works with no install at all.
+ */
+export const REPO_URL = "https://github.com/mtcarlone/aireceipts";
+
+/** The one documented way to get the `aireceipts` binary the recipes below assume. */
+export const INSTALL_COMMAND = "npm install -g github:mtcarlone/aireceipts";
+
 const ASSISTANT_INSTRUCTION = [
-  "When you finish a coding session, run `npx aireceipts-cli` and summarize the receipt in the handoff.",
-  "Before you finish a PR-producing task, run `npx aireceipts-cli pr --post` from the repo worktree and include any failure message in the handoff.",
+  "When you finish a coding session, run `aireceipts` and summarize the receipt in the handoff.",
+  "Before you finish a PR-producing task, run `aireceipts pr --post` from the repo worktree and include any failure message in the handoff.",
   "Never guess cost. If aireceipts reports tokens-only, preserve that.",
 ].join("\n");
 
@@ -30,7 +42,7 @@ const AGENT_PRE_PUSH_HOOK_JSON = [
   '        "hooks": [',
   "          {",
   '            "type": "command",',
-  '            "command": "npx -y aireceipts-cli@latest hook pre-push || true",',
+  '            "command": "aireceipts hook pre-push || true",',
   '            "timeout": 60',
   "          }",
   "        ]",
@@ -40,26 +52,14 @@ const AGENT_PRE_PUSH_HOOK_JSON = [
   "}",
 ].join("\n");
 
-const REUSABLE_PR_CHECK_CALLER_YAML = [
+const PR_CHECK_CALLER_YAML = [
   "# Adopt the aireceipts PR-receipt check in any repo: paste this file at",
   "# .github/workflows/pr-receipt-check.yml. It is notice-only by default; set",
   "# AIRECEIPTS_REQUIRE_PR_RECEIPT=true to enforce same-repo PRs. Generation is",
-  "# local; see https://github.com/anandgupta42/receipts/blob/main/docs/pr-receipts.md.",
-  "# `@latest` is a moving tag that tracks the newest published release and is",
-  "# advanced on every publish (SPEC-0064 R1); pin a `v*` tag instead for a frozen ref.",
-  "name: pr-receipt-check",
-  "on: [pull_request]",
-  "permissions:",
-  "  contents: read",
-  "  pull-requests: write",
-  "jobs:",
-  "  check:",
-  "    uses: anandgupta42/receipts/.github/workflows/pr-receipt-check.yml@latest",
-].join("\n");
-
-const NPM_NATIVE_PR_CHECK_CALLER_YAML = [
-  "# npm-native, no reusable-workflow `uses:` — no org Actions-policy gate; for trusted",
-  "# same-repo/internal PRs (fork PRs get a read-only token).",
+  `# local; see ${REPO_URL}/blob/main/docs/pr-receipts.md.`,
+  "# Self-contained: no reusable-workflow `uses:`, so no org Actions-policy gate, and",
+  "# nothing outside your own repo executes. For trusted same-repo/internal PRs",
+  "# (fork PRs get a read-only token).",
   "name: aireceipts",
   "on: [pull_request]",
   "permissions:",
@@ -74,9 +74,12 @@ const NPM_NATIVE_PR_CHECK_CALLER_YAML = [
   "  check:",
   "    runs-on: ubuntu-latest",
   "    steps:",
+  "      # Installed from git, not npm: this fork is unpublished. Pin a tag or sha",
+  "      # instead of the default branch if you want a frozen ref.",
+  `      - run: ${INSTALL_COMMAND}`,
   "      # Fail open in notice-only mode and for forks. On same-repo PRs, setting the",
   "      # repo variable to exactly true makes pr-check exit 1 a real check failure.",
-  "      - run: npx -y aireceipts-cli@latest pr-check",
+  "      - run: aireceipts pr-check",
   "        continue-on-error: ${{ vars.AIRECEIPTS_REQUIRE_PR_RECEIPT != 'true' || github.event.pull_request.head.repo.full_name != github.repository }}",
   "        env:",
   "          GH_TOKEN: ${{ github.token }}",
@@ -94,15 +97,15 @@ export const INTEGRATION_RECIPES: readonly IntegrationRecipe[] = [
     scope: "user",
     network: "none for local receipts; PR posting only with explicit pr --post",
     files: ["~/.claude/settings.json", "CLAUDE.md or .claude/skills/aireceipts/SKILL.md"],
-    start: "npx aireceipts-cli install-hook",
-    undo: "npx aireceipts-cli uninstall-hook",
+    start: "aireceipts install-hook",
+    undo: "aireceipts uninstall-hook",
     snippet: [
       "# Claude Code",
       "",
       "Run this for an automatic mini-receipt after every Claude Code session:",
       "",
       "```sh",
-      "npx aireceipts-cli install-hook",
+      "aireceipts install-hook",
       "```",
       "",
       "Optional assistant instruction:",
@@ -164,8 +167,8 @@ export const INTEGRATION_RECIPES: readonly IntegrationRecipe[] = [
       "description: Print the local aireceipts summary",
       "---",
       "",
-      "Run `npx aireceipts-cli` from this repo and summarize the receipt.",
-      "For PR-producing tasks, run `npx aireceipts-cli pr --post` and include any failure message in the handoff.",
+      "Run `aireceipts` from this repo and summarize the receipt.",
+      "For PR-producing tasks, run `aireceipts pr --post` and include any failure message in the handoff.",
       "Never guess cost; preserve tokens-only output when a model is unpriced.",
       "```",
     ].join("\n"),
@@ -205,18 +208,16 @@ export const INTEGRATION_RECIPES: readonly IntegrationRecipe[] = [
     start: "commit the workflow plus the hook/instruction for each coding agent you use",
     undo: "remove the workflow and the agent hook/instruction entries",
     snippet: [
+      "First install the CLI (this fork is not on npm):",
+      "",
+      "```sh",
+      INSTALL_COMMAND,
+      "```",
+      "",
       "# .github/workflows/pr-receipt-check.yml",
       "",
       "```yaml",
-      REUSABLE_PR_CHECK_CALLER_YAML,
-      "```",
-      "",
-      "ALTERNATIVE: self-contained npm-native pr-check",
-      "",
-      "Use this workflow content instead when org Actions policy blocks external reusable workflows:",
-      "",
-      "```yaml",
-      NPM_NATIVE_PR_CHECK_CALLER_YAML,
+      PR_CHECK_CALLER_YAML,
       "```",
       "",
       "# .claude/settings.json",

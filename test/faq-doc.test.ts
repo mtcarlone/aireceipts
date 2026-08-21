@@ -23,7 +23,10 @@ const QUESTIONS = [
 const CANONICAL_LINKS = [
   "trust.md",
   "guide/13-pricing.md",
-  "telemetry.md",
+  // SPEC-0106 R3 — the "does it send anything" answer pointed at telemetry.md, which
+  // documented a subsystem SPEC-0100 deleted. Its canonical doc is now the fork note,
+  // which is where "why is there nothing to disclose" is actually explained.
+  "fork.md",
   "trust.md",
   "guide/13-pricing.md",
   "guide/13-pricing.md",
@@ -63,11 +66,9 @@ describe("docs/faq.md (SPEC-0048)", () => {
     expect(doc).toContain("symptom-first");
   });
 
-  it("R5: is registered in the docs-site nav manifest (inside NAV_SECTIONS, not a comment)", () => {
-    const script = readFileSync("scripts/build-docs-site.mjs", "utf8");
-    const manifest = script.split("NAV_SECTIONS")[1]?.split("]);")[0] ?? "";
-    expect(manifest).toContain('"faq.md"');
-  });
+  // SPEC-0048 R5 also required faq.md to appear in build-docs-site.mjs's NAV_SECTIONS.
+  // SPEC-0102 deleted the generator and the site; docs/faq.md is reached from the docs
+  // index and the README, and those links are checked above.
 
   it("R4: carries all eight Design questions, verbatim, as headings", () => {
     for (const q of QUESTIONS) {

@@ -45,16 +45,13 @@ describe("PR --session composition (#234)", () => {
 
   it("threads the lossless selector list through the pr command", async () => {
     const options = parseOptions(["pr", "--session", "lead", "--session", "review"]);
-    const recordPrFlowCompleted = vi.fn();
-
     await prCommand.run({
       options,
-      telemetry: { recordPrFlowCompleted },
+      stats: { noteReceiptGenerated: async () => {} },
     } as unknown as CommandContext);
 
     expect(runPrDetailed).toHaveBeenCalledWith(
       expect.objectContaining({ session: undefined, sessions: ["lead", "review"] }),
     );
-    expect(recordPrFlowCompleted).toHaveBeenCalledOnce();
   });
 });

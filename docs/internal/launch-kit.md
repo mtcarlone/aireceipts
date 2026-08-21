@@ -32,7 +32,7 @@ Recommendation: **1**. The repo is the demo; the title should point at it.
 > the attribution engine caught itself crediting a $965 session to the
 > wrong PR, and the spec + fix that followed.
 >
-> `npx aireceipts-cli` — no accounts, no servers; your transcripts and code
+> `aireceipts` — no accounts, no servers; your transcripts and code
 > never leave your machine (only anonymous, content-free diagnostics, off with
 > one env var — see the first comment).
 
@@ -61,9 +61,9 @@ Committed verbatim in `docs/internal/readme-evidence.md` — paste, don't improv
 
 Status (2026-07-05): the repo is public and **v0.2.0 is live on npm** — the
 publish and repo-flip steps below are done. The one remaining precondition is
-a clean-machine smoke test: `npx aireceipts-cli` (and `setup`) on a box that
+a clean-machine smoke test: `aireceipts` (and `setup`) on a box that
 has never seen this repo, ideally one with real agent sessions and one with
-none. The submission must never precede a working `npx aireceipts-cli`.
+none. The submission must never precede a working `aireceipts`.
 
 Historical runbook order (kept for the record): #46 labeling → flip public →
 verification hour (viewer, share loop, hero) → `gh repo edit`

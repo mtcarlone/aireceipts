@@ -8,7 +8,7 @@
 //     byte contract (SPEC-0018 R4) against `goldens/cli/help.txt`.
 // Because this file is not edited by the refactor commit, a green run here before
 // and after proves selection precedence, help bytes, and dispatch wiring held.
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { join, dirname, resolve } from "node:path";
@@ -28,26 +28,24 @@ interface RunResult {
 /**
  * Run `main(argv)` with a captured stdout/stderr and a throwaway HOME so no real
  * transcript roots are scanned (context-safety) and the run is deterministic.
- * `seedNotice` (default true) pre-writes the first-run telemetry marker. This
- * harness also forces telemetry off, so leaving the marker absent should still
- * keep stderr silent under the kill-switch contract.
+ * SPEC-0100 — `seedNotice` used to pre-write the first-run telemetry marker so the notice
+ * would not pollute stderr. There is no notice and no telemetry; the parameter is kept only
+ * because callers pass it, and it now just decides whether ~/.aireceipts exists.
  */
 async function runMain(argv: string[], seedNotice = true): Promise<RunResult> {
   const home = mkdtempSync(join(tmpdir(), "aireceipts-preserve-"));
   if (seedNotice) {
     mkdirSync(join(home, ".aireceipts"), { recursive: true });
-    writeFileSync(join(home, ".aireceipts", "telemetry.json"), JSON.stringify({ shown: true }));
+    // Directory only — nothing writes a notice marker any more.
   }
   const saved = {
     HOME: process.env.HOME,
     USERPROFILE: process.env.USERPROFILE,
     AIRECEIPTS_HOME: process.env.AIRECEIPTS_HOME,
-    AIRECEIPTS_TELEMETRY: process.env.AIRECEIPTS_TELEMETRY,
   };
   process.env.HOME = home;
   process.env.USERPROFILE = home;
   process.env.AIRECEIPTS_HOME = home;
-  process.env.AIRECEIPTS_TELEMETRY = "off";
   const origOut = process.stdout.write.bind(process.stdout);
   const origErr = process.stderr.write.bind(process.stderr);
   let out = "";
@@ -90,11 +88,9 @@ const SELECTION_TABLE: ReadonlyArray<readonly [string[], string]> = [
   [["-v"], "version"],
   [["--demo"], "demo"],
   [["--methodology"], "methodology"],
-  [["--telemetry-show"], "telemetry-show"],
   [["--quota"], "quota"],
   [["week"], "week"],
   [["--check-budget"], "check-budget"],
-  [["benchmark"], "benchmark"],
   [["--mini"], "mini"],
   [["install-hook"], "install-hook"],
   [["uninstall-hook"], "uninstall-hook"],
@@ -109,11 +105,10 @@ describe("SPEC-0018 R8 · command inventory snapshot (resolveCommand)", () => {
     expect(await resolveCommand(argv)).toBe(expected);
   });
 
-  it("covers exactly the 20 current commands", () => {
+  it("covers exactly the 18 current commands", () => {
     const distinct = new Set(SELECTION_TABLE.map(([, cmd]) => cmd));
     expect([...distinct].sort()).toEqual(
       [
-        "benchmark",
         "check-budget",
         "compare",
         "demo",
@@ -128,7 +123,6 @@ describe("SPEC-0018 R8 · command inventory snapshot (resolveCommand)", () => {
         "receipt",
         "stats",
         "statusline",
-        "telemetry-show",
         "templates",
         "uninstall-hook",
         "version",
@@ -154,11 +148,7 @@ describe("SPEC-0018 R2 · selection precedence (byte-compatible with parseArgs)"
     expect(await resolveCommand(["--version", "--quota"])).toBe("version");
   });
 
-  // hidden info commands (methodology, telemetry-show) beat budget/quota/subcommands.
-  it("--methodology / --telemetry-show beat check-budget, quota, and subcommands", async () => {
-    expect(await resolveCommand(["--methodology", "--check-budget"])).toBe("methodology");
-    expect(await resolveCommand(["--telemetry-show", "--quota", "week"])).toBe("telemetry-show");
-  });
+  // hidden info commands (methodology) beat budget/quota/subcommands.
 
   // check-budget (flag) beats quota and subcommands; quota beats subcommands.
   it("--check-budget beats --quota; --quota beats a positional subcommand", async () => {
@@ -221,15 +211,6 @@ describe("SPEC-0018 R4 · --help is byte-identical to the golden", () => {
     expect(out).toBe(golden);
   });
 
-  it("hidden commands are parseable but absent from help text", async () => {
-    const golden = readFileSync(HELP_GOLDEN, "utf8");
-    // parseable:
-    expect(await resolveCommand(["--telemetry-show"])).toBe("telemetry-show");
-    expect(await resolveCommand(["--methodology"])).toBe("methodology");
-    // hidden from the curated help layout:
-    expect(golden).not.toContain("--telemetry-show");
-    expect(golden).not.toContain("--methodology");
-  });
 });
 
 // The fast, byte-exact cases short-circuit before any session scan; the handful
@@ -311,16 +292,8 @@ describe("SPEC-0018 R8 · dispatch behavior (session-scanning path)", () => {
   );
 });
 
-describe("SPEC-0018 R6 · telemetry lifecycle (observable contract)", () => {
-  it("--telemetry-show prints the payload, skips the first-run notice, exit 0", async () => {
-    // seedNotice=false keeps the marker absent; telemetry-show must still stay silent.
-    const { code, out, err } = await runMain(["--telemetry-show"], false);
-    expect(code).toBe(0);
-    expect(err).toBe("");
-    expect(out).toBe('{\n  "enabled": false,\n  "events": []\n}\n');
-  });
-
-  it("a normal command stays silent when the first run happens with telemetry disabled", async () => {
+describe("SPEC-0018 R6 · lifecycle (observable contract)", () => {
+  it("a first run on a fresh machine prints nothing to stderr", async () => {
     const { code, err } = await runMain(["--check-budget"], false);
     expect(code).toBe(0);
     expect(err).toBe("");

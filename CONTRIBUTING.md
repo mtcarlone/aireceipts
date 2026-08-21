@@ -50,7 +50,7 @@ finds) *before* asking for review, not after. Working in a git worktree? Run
 (without it, `vitest` and `verify-goldens` fail spuriously) and fetches `origin/main`.
 
 If your session built the change, attach its receipt before opening the PR:
-`npx aireceipts-cli pr --post` (see `docs/pr-receipts.md`). Humans without a
+`aireceipts pr --post` (see `docs/pr-receipts.md`). Humans without a
 session to attach can skip this.
 
 Found a security issue instead? Don't open a PR or public issue for it —

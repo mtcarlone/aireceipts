@@ -104,7 +104,9 @@ describe("SPEC-0073 PreToolUse hook settings", () => {
     expect(entry.matcher).toBe("Bash");
     expect(entry.hooks[0].type).toBe("command");
     expect(entry.hooks[0].command).toBe(PRE_PUSH_HOOK_COMMAND);
-    expect(entry.hooks[0].command).toContain("@latest hook pre-push");
+    // SPEC-0104 R5 — the installed binary, never `npx` against upstream's package.
+    expect(entry.hooks[0].command).toBe("aireceipts hook pre-push");
+    expect(entry.hooks[0].command).not.toContain("npx");
     expect(entry.hooks[0].timeout).toBe(60);
   });
 

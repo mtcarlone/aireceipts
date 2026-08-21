@@ -11,12 +11,6 @@ const WINDOW_LABELS: Record<string, string> = {
   seven_day: "7d",
 };
 
-export interface QuotaTelemetryInfo {
-  inputMode: "stdin_payload" | "none";
-  payloadValid: boolean;
-  result: "success" | "no_data";
-}
-
 function isUsablePercentage(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100;
 }
@@ -95,7 +89,6 @@ export async function runQuota(
   write: (s: string) => void = (s) => {
     process.stdout.write(s);
   },
-  record?: (info: QuotaTelemetryInfo) => void | Promise<void>,
 ): Promise<number> {
   const info = await readStdinPayloadInfo(stdin);
   const payload = info.payload;
@@ -103,6 +96,5 @@ export async function runQuota(
   if (lines.length > 0) {
     write(`${lines.join("\n")}\n`);
   }
-  await record?.({ inputMode: info.inputMode, payloadValid: info.payloadValid && lines.length > 0, result: lines.length > 0 ? "success" : "no_data" });
   return 0;
 }

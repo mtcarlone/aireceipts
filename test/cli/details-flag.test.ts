@@ -5,8 +5,6 @@
 // R9 goldens; this file owns the CLI seam.
 import { describe, expect, it } from "vitest";
 import { parseOptions } from "../../src/cli/options.js";
-import { receiptTelemetryFromModels } from "../../src/cli/common/telemetry.js";
-import { validateEvent } from "../../src/telemetry/schemas.js";
 import { main } from "../../src/cli/index.js";
 
 async function runMain(argv: string[]): Promise<{ code: number; out: string; err: string }> {
@@ -14,8 +12,6 @@ async function runMain(argv: string[]): Promise<{ code: number; out: string; err
   const errWrites: string[] = [];
   const savedOut = process.stdout.write.bind(process.stdout);
   const savedErr = process.stderr.write.bind(process.stderr);
-  const savedTelemetry = process.env.AIRECEIPTS_TELEMETRY;
-  process.env.AIRECEIPTS_TELEMETRY = "off";
   process.stdout.write = ((s: string) => (outWrites.push(String(s)), true)) as typeof process.stdout.write;
   process.stderr.write = ((s: string) => (errWrites.push(String(s)), true)) as typeof process.stderr.write;
   try {
@@ -24,8 +20,6 @@ async function runMain(argv: string[]): Promise<{ code: number; out: string; err
   } finally {
     process.stdout.write = savedOut;
     process.stderr.write = savedErr;
-    if (savedTelemetry === undefined) delete process.env.AIRECEIPTS_TELEMETRY;
-    else process.env.AIRECEIPTS_TELEMETRY = savedTelemetry;
   }
 }
 
@@ -54,42 +48,6 @@ describe("SPEC-0054 --details CLI surface", () => {
   // under a sandboxed home — in-process main() here would scan the real machine's
   // session roots (slow and environment-dependent).
 
-  it("R8: receiptTelemetryFromModels threads detailsView through to a schema-valid event payload", () => {
-    for (const detailsView of [true, false]) {
-      const input = receiptTelemetryFromModels({
-        surface: "receipt",
-        models: [],
-        outputMode: "text",
-        template: "none",
-        turnCount: 3,
-        toolCallCount: 4,
-        detailsView,
-      });
-      expect(input.detailsView).toBe(detailsView);
-      const valid = validateEvent({
-        name: "receipt_generated",
-        properties: {
-          surface: "receipt",
-          agentType: "unknown",
-          multiAgent: false,
-          outputMode: "text",
-          template: "none",
-          pricedRowCoverage: "none",
-          hasStuckLoopWaste: false,
-          hasTrivialSpansWaste: false,
-          hasContextThrashWaste: false,
-          hasPriceDelta: false,
-          hasSubagents: false,
-          hasPreEditShare: false,
-          detailsView,
-          turnCountBucket: "2-3",
-          toolCallCountBucket: "4-10",
-          receiptOrdinalBucket: "1",
-        },
-      });
-      expect(valid).toBe(true);
-    }
-  });
 
   it("lists --details in the assembled --help output", async () => {
     const { code, out } = await runMain(["--help"]);

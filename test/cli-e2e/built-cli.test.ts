@@ -170,7 +170,6 @@ async function makeTempDir(prefix: string): Promise<string> {
 async function makeHome(): Promise<string> {
   const home = await makeTempDir("aireceipts-home-");
   await mkdir(path.join(home, ".aireceipts"), { recursive: true });
-  await writeFile(path.join(home, ".aireceipts", "telemetry.json"), '{"shown":true}', "utf8");
   return home;
 }
 
@@ -180,9 +179,6 @@ function cliEnv(home: string): NodeJS.ProcessEnv {
     USERPROFILE: home,
     LOCALAPPDATA: path.join(home, "AppData", "Local"),
     AIRECEIPTS_HOME: home,
-    AIRECEIPTS_TELEMETRY: "off",
-    AIRECEIPTS_TELEMETRY_CONNECTION: "",
-    DO_NOT_TRACK: "1",
     NO_COLOR: "1",
   };
 }
@@ -307,9 +303,10 @@ describe("built CLI e2e", () => {
     expect(result.stdout).toContain("AIRECEIPTS");
     expect(result.stdout).toContain("Claude Code");
     expect(result.stdout).toContain("TOTAL");
-    // SPEC-0055 (amended): the card carries no methodology footnote and no
-    // samosa footer — the footer is the plain install CTA.
-    expect(result.stdout).toContain("npx aireceipts-cli");
+    // SPEC-0055 (amended): the card carries no methodology footnote and no samosa footer
+    // — the footer is the plain install CTA, which SPEC-0103 R6 pointed at this fork.
+    expect(result.stdout).toContain("npm i -g github:mtcarlone/aireceipts");
+    expect(result.stdout).not.toContain("npx aireceipts-cli");
     expect(result.stdout).not.toContain("Per-turn cost split");
     expect(result.stdout).not.toContain("buy me a samosa");
   });
@@ -593,7 +590,7 @@ describe("built CLI e2e", () => {
     expect(result.stdout).toContain("AIRECEIPTS SETUP");
     expect(result.stdout).toContain("no agent session data detected. Looked in:");
     expect(result.stdout).toContain(path.join(home, ".claude", "projects"));
-    expect(result.stdout).toContain("npx aireceipts-cli integrations");
+    expect(result.stdout).toContain("aireceipts integrations");
   });
 
   it("runs setup JSON against a fixture session without leaking paths or titles", async () => {
@@ -630,13 +627,16 @@ describe("built CLI e2e", () => {
     const opencode = await runCli(["integrations", "opencode"], home);
     expectSuccess(opencode);
     expect(opencode.stdout).toContain(".opencode/commands/receipt.md");
-    expect(opencode.stdout).toContain("npx aireceipts-cli pr --post");
+    expect(opencode.stdout).toContain("aireceipts pr --post");
 
     const github = await runCli(["integrations", "github"], home);
     expectSuccess(github);
-    expect(github.stdout).toContain("uses: anandgupta42/receipts/.github/workflows/pr-receipt-check.yml@latest");
-    expect(github.stdout).toContain("ALTERNATIVE: self-contained npm-native pr-check");
-    expect(github.stdout).toContain("npx -y aireceipts-cli@latest pr-check");
+    // SPEC-0104 R5 — one self-contained caller that installs the fork from git.
+    // No reusable-workflow `uses:` into upstream, no `npx` against upstream's package.
+    expect(github.stdout).toContain("npm install -g github:mtcarlone/aireceipts");
+    expect(github.stdout).toContain("- run: aireceipts pr-check");
+    expect(github.stdout).not.toContain("anandgupta42");
+    expect(github.stdout).not.toContain("aireceipts-cli@latest");
 
     const unknown = await runCli(["integrations", "unknown"], home);
     expect(unknown.code).toBe(1);
@@ -819,7 +819,7 @@ describe("built CLI e2e", () => {
     expect(String(parsed.delta)).not.toMatch(/better|worse|winner|superior|inferior/i);
   });
 
-  it("composes subagents across compare, setup latest, handoff, and benchmark full-session commands", async () => {
+  it("composes subagents across compare, setup latest, and handoff full-session commands", async () => {
     const home = await makeHome();
     const cleanParent = await stageClaudeSessionWithSubagents(home, "clean-with-subagents.jsonl", "parent.jsonl");
     const loopParent = await stageClaudeSessionWithSubagents(home, "loop-bash-5x.jsonl", "loop-parent.jsonl");
@@ -860,11 +860,8 @@ describe("built CLI e2e", () => {
     expect(handoff.stdout).toContain("parent turns");
     expect(handoff.stdout.match(/2 subagents/gu)).toHaveLength(2);
 
-    const benchmark = readJson<{ properties: { costPerTurnBucket: string; pricingCoverage: string } }>(
-      await runCli(["benchmark", cleanParent, "--dry-run"], home),
-    );
-    expect(benchmark.properties.costPerTurnBucket).not.toBe("unpriced");
-    expect(benchmark.properties.pricingCoverage).toBe("full");
+    // The benchmark full-session assertion lived here until SPEC-0101 deleted the command.
+    // Subagent composition on the remaining surfaces is covered above.
   });
 
   it("SPEC-0042: --handoff --json emits the schema-valid resume packet; text form carries header + coverage", async () => {
@@ -1046,7 +1043,11 @@ describe("packed tarball smoke", () => {
       env: npmEnv(npmHome),
     });
     expect(pack.code, pack.stdout + pack.stderr).toBe(0);
-    const [packed] = JSON.parse(pack.stdout) as Array<{ filename: string; files: Array<{ path: string }> }>;
+    // `npm pack --json` returns an ARRAY on npm <= 11 and an OBJECT keyed by package
+    // name on npm >= 12. Accept both so the smoke test doesn't break on an npm bump.
+    type PackEntry = { filename: string; files: Array<{ path: string }> };
+    const packJson = JSON.parse(pack.stdout) as PackEntry[] | Record<string, PackEntry>;
+    const [packed] = Array.isArray(packJson) ? packJson : Object.values(packJson);
     expect(packed.files.some((file) => file.path === "dist/cli.js")).toBe(true);
     expect(packed.files.some((file) => file.path === "data/prices/anthropic.json")).toBe(true);
 

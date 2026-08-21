@@ -55,7 +55,10 @@ export function checkManifest(pkg, lock) {
   if (pkg.name !== "aireceipts-cli") v.push(`name must be "aireceipts-cli" (unscoped "aireceipts" is blocked by npm), got "${pkg.name}"`);
   if (pkg.bin?.aireceipts !== "dist/cli.js") v.push(`bin.aireceipts must be "dist/cli.js" (the typed command stays "aireceipts"), got "${pkg.bin?.aireceipts}"`);
   if (Object.keys(pkg.bin ?? {}).length !== 1) v.push(`bin must have exactly one entry ("aireceipts")`);
-  if (pkg.private !== false) v.push(`"private" must be false to publish, got ${JSON.stringify(pkg.private)}`);
+  // SPEC-0104 R7 — inverted for this fork: it does not publish to npm, and `private: true`
+  // is what stops an accidental `npm publish` from colliding with upstream's package. The
+  // `files`/`bin` checks below still matter: `npm pack` and a local install use them.
+  if (pkg.private !== true) v.push(`"private" must be true (this fork does not publish), got ${JSON.stringify(pkg.private)}`);
   // Exact allowlist: a LEAKED entry (src, tests) is as bad as a missing one.
   const files = [...(pkg.files ?? [])].sort();
   const want = [...FILES_ALLOWLIST].sort();
@@ -75,8 +78,8 @@ export function checkManifest(pkg, lock) {
   }
   // Exact host/owner/repo — a wrong host or owner must NOT pass on a suffix.
   const repoPath = (pkg.repository?.url ?? "").replace(/^git\+/, "").replace(/^https?:\/\//, "").replace(/\.git$/, "");
-  if (repoPath !== "github.com/anandgupta42/receipts") {
-    v.push(`repository.url must be github.com/anandgupta42/receipts (provenance + publish-workflow assertion), got "${pkg.repository?.url}"`);
+  if (repoPath !== "github.com/mtcarlone/aireceipts") {
+    v.push(`repository.url must be github.com/mtcarlone/aireceipts, got "${pkg.repository?.url}"`);
   }
   if (!pkg.homepage) v.push(`homepage missing (npm page + provenance)`);
   if (!pkg.bugs?.url) v.push(`bugs.url missing`);
@@ -185,7 +188,7 @@ async function main() {
     record(results, "tsc --noEmit", () => sh("npx", ["tsc", "--noEmit"])),
     record(results, "eslint --max-warnings 0", () => sh("npx", ["eslint", ".", "--max-warnings", "0"])),
     record(results, "cite-check (all price tables, liveness enforced)", () =>
-      sh("node", ["--experimental-strip-types", "scripts/cite-check.ts", ...priceTablePaths()], { env: { ...process.env, CI: "1" } }),
+      sh("node", ["--experimental-strip-types", "scripts/cite-check.ts", "--check-liveness", ...priceTablePaths()]),
     ),
     record(results, "spec-lint", () => sh("node", ["scripts/spec-lint.mjs"])),
     record(results, "hygiene", () => sh("node", ["scripts/hygiene.mjs"])),

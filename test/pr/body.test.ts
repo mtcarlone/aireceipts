@@ -13,7 +13,6 @@ import { DOGFOOD_MARKER, HELPER_FULL_LABEL, renderPrBody, renderPrReceiptText, s
 import { cacheServedText } from "../../src/receipt/present.js";
 import type { SubagentRow } from "../../src/pr/rollup.js";
 import { FULL_FALLBACK_LABEL } from "../../src/pr/slice.js";
-import { SAMOSA_URL } from "../../src/pr/publish.js";
 import { summarizeConfidence } from "../../src/pr/confidence.js";
 
 const tokens = (input: number, output = 0) => withTotal({ ...emptyUsage(), input, output });
@@ -349,7 +348,7 @@ describe("SPEC-0026 R4 · footer hint", () => {
   it("is the last muted note of the fenced receipt", () => {
     const body = renderPrBody({ contributors: [builder()], excludedCount: 1 });
     const lines = fencedLines(body);
-    const hint = lines.findIndex((l) => l.includes("details: npx aireceipts-cli --session <id>"));
+    const hint = lines.findIndex((l) => l.includes("details: aireceipts --session <id>"));
     expect(hint).toBeGreaterThan(-1);
     // After the hint: only the rule/footer decoration, never another note.
     expect(lines.slice(hint + 1).every((l) => !l.trim().startsWith("(") && !l.includes("not attributed"))).toBe(true);
@@ -376,17 +375,6 @@ describe("SPEC-0026 R5 · collapsed full receipts", () => {
     expect(body.indexOf("<details>")).toBeGreaterThan(body.indexOf("```"));
   });
 
-  it("places the SPEC-0027 artifact link under the details section, after a BLANK line (GFM HTML-block rule)", () => {
-    const body = renderPrBody(
-      { contributors: [builder()], excludedCount: 0 },
-      { details: [detail("builder · abc123")], artifactLink: { fileName: "pr-9.html", url: "https://x/pr-9.html" } },
-    );
-    expect(body.indexOf("full receipt: [pr-9.html]")).toBeGreaterThan(body.indexOf("</details>"));
-    // Without the blank line GitHub swallows the link into the HTML block and
-    // renders it as raw text (maintainer catch on PR #63, 2026-07-03).
-    expect(body).toContain("</details>\n\nfull receipt: [pr-9.html]");
-    expect(body.trimEnd().split("\n").at(-1)).toBe(PR_ATTRIBUTION_LINE);
-  });
 
   it("omits the section entirely without details (--no-details path)", () => {
     const body = renderPrBody({ contributors: [builder()], excludedCount: 0 });
@@ -550,34 +538,10 @@ describe("SPEC-0026 R5 · details size cap", () => {
     const body = renderPrBody({ contributors: [builder()], excludedCount: 0 }, { details: many });
     expect(body).not.toContain("<details>");
     // The dropped section must not leave a dangling "section below" hint.
-    expect(body).toContain("details: npx aireceipts-cli --session <id>");
+    expect(body).toContain("details: aireceipts --session <id>");
     expect(body).not.toContain("section below");
     expect(body).toContain(rollup);
   });
 
-  it("SPEC-0070 R2 — the samosa link is OFF by default: no tip link anywhere in the comment", () => {
-    const body = renderPrBody(
-      { contributors: [builder(), builder({ sessionId: "def456" })], excludedCount: 0 },
-      { details: [detail("builder · abc123", "AAA"), detail("builder · def456", "BBB")] },
-    );
-    expect(body).not.toContain("buy me a samosa");
-    expect(body).not.toContain(SAMOSA_URL);
-    // The section still closes cleanly straight after the last receipt.
-    expect(body.indexOf("BBB")).toBeLessThan(body.indexOf("</details>"));
-  });
 
-  it("SPEC-0034 R3 / SPEC-0070 R2 — with samosa opted in, the link closes the details section, after the last receipt and before </details>; the fenced receipt itself carries no link", () => {
-    const body = renderPrBody(
-      { contributors: [builder(), builder({ sessionId: "def456" })], excludedCount: 0 },
-      { details: [detail("builder · abc123", "AAA"), detail("builder · def456", "BBB")], samosa: true },
-    );
-    const samosaLink = `[buy me a samosa](${SAMOSA_URL})`;
-    expect(body).toContain(samosaLink);
-    expect(body.indexOf("BBB")).toBeLessThan(body.indexOf(samosaLink));
-    expect(body.indexOf(samosaLink)).toBeLessThan(body.indexOf("</details>"));
-    // The fenced receipt (what the terminal/README also render) never carries a link.
-    const fence = fencedLines(body).join("\n");
-    expect(fence).not.toContain("[buy me a samosa]");
-    expect(fence).not.toContain(SAMOSA_URL);
-  });
 });
